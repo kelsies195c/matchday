@@ -10,6 +10,8 @@ import {
   MetricView,
   ScoreCardView,
   ScoreCardsView,
+  ScreenView,
+  SectionView,
   StatBarView,
   TableSliceView,
   TableView,
@@ -126,5 +128,26 @@ describe("parts on recorded data", () => {
     expect(html(<TableSliceView standings={{ rows: [] }} />)).toContain("table--loading");
     expect(html(<MetricView label="Points" value={null} />)).toContain("–");
     expect(html(<ScoreCardView match={null} />)).toContain("score--loading");
+  });
+
+  it("ScoreCards: a busy day becomes a board with one heading per competition, live first", async () => {
+    const m = await matches({ when: "today" }, ctx());
+    const out = html(<ScoreCardsView matches={m.rows} />);
+    const comps = new Set(m.rows.map((r) => r.compName));
+    expect(count(out, 'class="board__comp"')).toBe(comps.size);
+    const first = out.indexOf('class="board__comp"');
+    expect(out.slice(first, first + 300)).toContain("live</span>");
+    expect(count(out, "data-match=")).toBe(m.rows.length);
+  });
+
+  it("drops a subtitle or label that only repeats its heading", () => {
+    expect(html(<ScreenView title="Bundesliga Matchday 14" subtitle="Matchday 14"><i /></ScreenView>)).not.toContain("screen__dek");
+    expect(html(<ScreenView title="This weekend in PL" subtitle="Premier League"><i /></ScreenView>)).toContain("Premier League");
+    const out = html(
+      <SectionView title="Last five">
+        <FormStripView items={["W", "D", "L"]} label="Last five" />
+      </SectionView>,
+    );
+    expect(out).not.toContain("form__label");
   });
 });
