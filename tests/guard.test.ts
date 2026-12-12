@@ -128,3 +128,10 @@ describe("guard: two roots", () => {
     expect(g.program.split("\n")[0]).toBe('root = Screen("A", null, [list, extra1])');
   });
 });
+
+describe("follow-ups close the screen", () => {
+  it("moves FollowUps to the end of root after an edit appended a block", () => {
+    const g = guard(`root = Screen("A", null, [a, more, s])\na = Text("x")\nmore = FollowUps(["Next?"])\ns = Section("Top scorers", [Text("y")])`);
+    expect(g.program.split("\n")[0]).toBe('root = Screen("A", null, [a, s, more])');
+  });
+});

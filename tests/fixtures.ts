@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createUpstream } from "@/server/upstream";
 import { LIVE_PATH, todayPath, type ToolCtx } from "@/server/tools";
 
-const dir = new URL("../fixtures/", import.meta.url).pathname;
+const dir = `${process.cwd()}/fixtures/`;
 /** When today.json was recorded: matches were in play. */
 export const NOW = Date.parse("2026-12-12T19:12:00Z");
 

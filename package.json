@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@openuidev/lang-core": "1.3.0",
     "@openuidev/react-lang": "1.3.0",
@@ -27,6 +29,7 @@
     "@types/node": "22.20.8",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "happy-dom": "^18.0.1",
     "typescript": "5.9.3",
     "vitest": "^3.2.4"
   }

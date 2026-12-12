@@ -107,7 +107,7 @@ export function MatchdayApp() {
     abort.current = ctrl;
     const current = opts.current;
     setScreen((s) => ({
-      question,
+      question: current && s ? s.question : question,
       program: current ?? "",
       streaming: true,
       status: current ? "Changing the screen…" : opts.replay ? "Playing a recorded answer with today's live data…" : "Writing the screen…",

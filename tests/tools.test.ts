@@ -133,7 +133,7 @@ describe("live copies", () => {
     const { fixtureUpstream, NOW } = await import("./fixtures");
     const { LIVE_PATH, todayPath } = await import("@/server/tools");
     const { readFileSync } = await import("node:fs");
-    const today = JSON.parse(readFileSync(new URL("../fixtures/today.json", import.meta.url), "utf8"));
+    const today = JSON.parse(readFileSync(`${process.cwd()}/fixtures/today.json`, "utf8"));
     const m = today.matches.find((x: { status: string }) => x.status === "IN_PLAY");
     const older = { ...today, matches: today.matches.map((x: { id: number }) => (x.id === m.id ? { ...m, status: "TIMED", lastUpdated: "2026-12-10T00:00:00Z" } : x)) };
     const up = fixtureUpstream();

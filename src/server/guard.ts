@@ -85,7 +85,17 @@ export function rootFirst(program: string): string {
   const byId = new Map<string, string>();
   for (const s of statements(program)) byId.set(s.id, s.text);
   const ids = [...byId.keys()];
-  if (byId.has("root")) ids.splice(ids.indexOf("root"), 1), ids.unshift("root");
+  if (byId.has("root")) {
+    ids.splice(ids.indexOf("root"), 1);
+    ids.unshift("root");
+    // Follow-up questions close the screen, also after an edit appended a block behind them.
+    const follow = ids.filter((id) => /^\w+\s*=\s*FollowUps\(/.test(byId.get(id)!));
+    const root = byId.get("root")!;
+    for (const f of follow) {
+      const moved = root.replace(new RegExp(`(\\[[^\\[]*?)\\b${f}\\s*,\\s*([^\\]]*)\\]\\s*\\)\\s*$`), `$1$2, ${f}])`);
+      if (moved !== root) byId.set("root", moved);
+    }
+  }
   return ids.map((id) => byId.get(id)!).join("\n");
 }
 

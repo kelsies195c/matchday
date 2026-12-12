@@ -131,17 +131,21 @@ interface Read {
   get<T>(path: string, ttl: number): Promise<T>;
   meta(): { updated: string; stale: boolean };
 }
+/**
+ * `updated` is the latest fetch behind a result (each resource is as fresh as its TTL allows; the live
+ * layer is a minute at most). `stale` says a due refresh failed and an older copy is being shown.
+ */
 function reader(ctx: ToolCtx): Read {
-  let oldest = Infinity;
+  let latest = 0;
   let stale = false;
   return {
     async get<T>(path: string, ttl: number) {
       const r: Fetched<T> = await ctx.up.get<T>(path, ttl, ctx.pri);
-      oldest = Math.min(oldest, r.fetchedAt);
+      latest = Math.max(latest, r.fetchedAt);
       stale ||= r.stale;
       return r.data;
     },
-    meta: () => ({ updated: new Date(oldest === Infinity ? ctx.now : oldest).toISOString(), stale }),
+    meta: () => ({ updated: new Date(latest || ctx.now).toISOString(), stale }),
   };
 }
 
