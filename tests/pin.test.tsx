@@ -25,6 +25,7 @@ function fakeServer() {
       calls.screen++;
       throw new Error("no model in this test");
     }
+    if (url.pathname === "/api/status") return Response.json({ rewind: null });
     const name = url.pathname.split("/").pop() as ToolName;
     calls.tools.push(name);
     const fn = TOOLS[name] as (a: Record<string, unknown>, c: ReturnType<typeof ctx>) => Promise<unknown>;

@@ -1,0 +1,16 @@
+2026-12-12T22:58:04.437Z REWIND mode: recorded evening of 12 Dec 2026 replayed at 10x, match clock 2026-12-12T19:12:00.000Z
+2026-12-12T22:58:04.437Z watch start: screen written with 1 model request(s); watching 9 min
+2026-12-12T22:58:04.440Z live now: Heerenveen v Go Ahead 1-0 live | Man City v Chelsea 2-1 live | Málaga v Barça 0-3 live | M'gladbach v Frankfurt 2-1 live | Marítimo v Rio Ave 0-1 live
+2026-12-12T22:59:04.500Z CHANGE 560689: Man City v Chelsea 2-1 live -> Man City v Chelsea 3-3 live
+2026-12-12T22:59:04.581Z CHANGE 564779: Málaga v Barça 0-3 live -> Málaga v Barça 0-5 live
+2026-12-12T22:59:04.646Z CHANGE 565892: M'gladbach v Frankfurt 2-1 live -> M'gladbach v Frankfurt 2-2 live
+2026-12-12T22:59:04.713Z CHANGE 567374: Marítimo v Rio Ave 0-1 live -> Marítimo v Rio Ave 1-1 live
+2026-12-12T23:01:04.879Z CHANGE 558809: Heerenveen v Go Ahead 1-0 live -> Heerenveen v Go Ahead 2-0 live
+2026-12-12T23:01:04.882Z CHANGE 564779: Málaga v Barça 0-5 live -> Málaga v Barça 0-6 live
+2026-12-12T23:02:04.961Z CHANGE 558809: Heerenveen v Go Ahead 2-0 live -> Heerenveen v Go Ahead 3-0 live
+2026-12-12T23:04:05.142Z CHANGE 559595: Nice v RC Lens - upcoming -> Nice v RC Lens 0-1 live
+2026-12-12T23:04:05.150Z CHANGE 567374: Marítimo v Rio Ave 1-1 live -> Marítimo v Rio Ave 1-2 live
+2026-12-12T23:05:05.260Z CHANGE 558802: Zwolle v Excelsior - upcoming -> Zwolle v Excelsior 0-1 live
+2026-12-12T23:05:05.260Z CHANGE 559599: Le Havre v Le Mans - upcoming -> Le Havre v Le Mans 1-0 live
+2026-12-12T23:06:05.368Z CHANGE 558490: Como 1907 v Bologna - upcoming -> Como 1907 v Bologna 0-1 live
+2026-12-12T23:07:05.856Z watch end: 12 score/status changes, 11 matches tool calls, 0 model requests after the screen was written

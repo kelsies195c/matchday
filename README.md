@@ -107,12 +107,17 @@ Free-tier scores arrive 5 to 7 minutes after the goal (median 6, measured agains
 ## Checks
 
 ```bash
-npm test                             # 68 vitest tests, no network (fixtures recorded once)
+npm test                             # 71 vitest tests, no network (fixtures recorded once)
 npm run typecheck
 node scripts/e2e.mjs                 # headless browser: pin/reload, picker, edit, live refresh
 node scripts/shoot.mjs <name> "<question>" [--preset] [--widths 1440,390] [--theme dark]
 node scripts/live-watch.mjs 30       # keep "Today's matches" open 30 min, log score changes and model calls
+MATCHDAY_REWIND=1 scripts/start-local.sh start   # replay the evening of 12 Dec 2026 from recorded data, 10x
 ```
+
+No match on right now? Rewind mode replays the evening of 12 Dec 2026 from the real football-data.org responses
+recorded that night (clearly marked on screen). An open "Today's matches" screen showed 12 goals and kick-offs
+land in 9 minutes with 0 model calls ([NOTES.md](NOTES.md#rewind-mode-the-score-card-updating-shown-without-a-live-match)).
 
 Screenshots of every replay and three live-model questions, start, mid-stream and finished at 1440 and 390 px,
 are in `docs/shots/`.

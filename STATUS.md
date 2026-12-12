@@ -29,11 +29,14 @@ Matchday, Burn The Chat buildathon (Application track). Local repo, author kelsi
 - Live window (12 Dec 2026, real matches): an open "Today's matches" screen refreshed itself 3 times in 125 s with
   0 model calls (`scripts/e2e.mjs`). A 15-minute `scripts/live-watch.mjs` run started at 20:25 UTC with 7 live matches
   and 1 model request for the screen (`docs/live-watch.log`), but the machine ran low on memory and the run was
-  stopped before a goal landed, so no on-screen score change is recorded yet.
+  stopped before a goal landed.
+- Score cards updating on an open screen with no model call: shown in rewind mode (`MATCHDAY_REWIND=1`), the
+  recorded evening of 12 Dec 2026 from real football-data.org data. 9 minutes, 12 score/status changes, 11 tool
+  calls, 0 model requests (`docs/rewind-watch.log`, `docs/shots/rewind-*.png`). Marked "Rewind" on screen.
 
 ## Numbers
 
-- Tests: 68 vitest tests in 6 files, all passing, no network.
+- Tests: 71 vitest tests in 7 files, all passing, no network.
 - `scripts/e2e.mjs`: 10/10 checks pass against the production build (13 Dec, after the last UI changes).
 - Score delay: free-tier scores arrive 5 to 7 minutes after the goal (median 6 min over 6 goals, plus 2 matched by
   hand at 5.3 and 7.0 min). Method and table in NOTES.md.
@@ -59,6 +62,8 @@ npm run prompt                             # regenerate src/generated/spec.json 
 node scripts/e2e.mjs                       # browser checks against a running server
 node scripts/shoot.mjs <name> "<question>" [--preset] [--widths 1440,390] [--theme dark]
 node scripts/live-watch.mjs 30             # keep "Today's matches" open, log score changes and model calls
+MATCHDAY_REWIND=1 scripts/start-local.sh start   # replay 12 Dec 2026 evening from recorded data (marked on screen)
+node scripts/make-rewind.mjs               # rebuild data/rewind-2026-12-12.json from .delay/log.jsonl
 node scripts/record-replay.mjs <slug> "<question>"   # record a new replay, then add it to replays/index.ts
 node scripts/delay-watch.mjs && node scripts/delay-report.mjs   # measure the score delay again
 ```
@@ -66,5 +71,4 @@ node scripts/delay-watch.mjs && node scripts/delay-report.mjs   # measure the sc
 ## Open
 
 - Deploy (by instruction not done): create the Amplify app, add the env vars listed in `amplify.yml`.
-- Run `node scripts/live-watch.mjs 30` during the PL window 19 to 21 Dec to record an on-screen score change with 0
-  model calls (writes `docs/live-watch.log` and `docs/shots/live-update-*.png`).
+- Optional: `node scripts/live-watch.mjs 30` during a real match window for a live (not rewind) record.

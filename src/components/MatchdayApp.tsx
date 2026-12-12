@@ -93,6 +93,32 @@ function LiveScreen({ program, streaming, onAsk }: { program: string; streaming?
   );
 }
 
+/** Rewind mode says so on every screen: the evening of 12 Dec 2026, replayed from recorded data. */
+function RewindBanner() {
+  const [r, setR] = useState<{ clock: string; speed: number } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      fetch("/api/status")
+        .then((res) => res.json())
+        .then((s) => alive && setR(s.rewind ?? null))
+        .catch(() => {});
+    load();
+    const t = setInterval(load, 10_000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, []);
+  if (!r) return null;
+  const at = new Date(r.clock).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
+  return (
+    <p className="rewind" role="note">
+      <b>Rewind</b> The evening of 12 Dec 2026 replayed at {r.speed}× from football-data.org responses recorded that night. Match clock <span className="num">{at}</span> UTC.
+    </p>
+  );
+}
+
 function Icon({ d, label }: { d: string; label?: string }) {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden={!label} aria-label={label} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -245,6 +271,7 @@ export function MatchdayApp() {
           <button type="submit">Show</button>
         </form>
       </header>
+      <RewindBanner />
 
       <main className="main">
         {screen ? (

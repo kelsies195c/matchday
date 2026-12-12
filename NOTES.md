@@ -41,6 +41,28 @@ says this plainly ("Free-tier scores arrive about five minutes late").
   with the count of model requests after the screen was written (`docs/live-watch.log`). The first 15-minute run
   (12 Dec, 7 live matches) was stopped by memory pressure on the dev machine before a goal landed.
 
+## Rewind mode: the score card updating, shown without a live match
+
+No match was being played when the build finished, so the "score card updates with no model call" path is also
+shown on recorded data. `MATCHDAY_REWIND=1` replays the evening of 12 Dec 2026:
+
+- Start: the real `/matches` response recorded at 19:12 UTC that night (`fixtures/today.json`).
+- Changes: the 15 real score changes our delay watcher logged from football-data.org between 19:13 and 20:25 UTC,
+  each applied at the `lastUpdated` time football-data gave it (`data/rewind-2026-12-12.json`, built by
+  `scripts/make-rewind.mjs`). Nothing is invented.
+- Only the two "today" URLs are answered from the recording; every other request goes to the live API. The cache,
+  the rate limit, the Query refresh and the screen are the normal ones. The clock runs 10× faster
+  (`MATCHDAY_REWIND_SPEED`) and stops at 20:30 UTC.
+- Every page shows a "Rewind" strip with the replayed match clock, so it can't be mistaken for live.
+
+Result (`docs/rewind-watch.log`): one "Today's matches" screen open for 9 minutes showed 12 score and status
+changes (Man City 2-1 → 3-3 Chelsea, Málaga 0-3 → 0-6 Barça, Heerenveen 1-0 → 3-0, Nice v Lens kicking off at
+0-1, ...) through 11 `matches` tool calls and **0 model requests** after the screen was written. Card shots:
+`docs/shots/rewind-update-*.png`, the whole screen: `docs/shots/rewind-watch-end-390.png`.
+
+Limit: the watcher logged score changes, not every status change, so a match that kicked off and stayed 0-0
+(Brest v Troyes) still shows its kick-off time in the rewind.
+
 ## football-data.org free tier: what it does not give
 
 - No lineups, events, scorers per match or minute-by-minute: `/matches/{id}` has none of it. Screens show scores,
@@ -91,5 +113,6 @@ says this plainly ("Free-tier scores arrive about five minutes late").
   Big Shoulders; harmless.
 - Mid-stream screenshots: replays and fast model answers often finish before the screenshot loop catches a partial
   frame, so a few `*-mid.png` files are missing (`scripts/shoot.mjs` says so instead of faking one).
-- "Run during the PL 19 to 21 Dec window": the app was verified live on 12 Dec 2026 against real matches
-  (PL, La Liga, Eredivisie, Ligue 1 and 2). Re-run `node scripts/live-watch.mjs 30` during any match window.
+- "Run during the PL 19 to 21 Dec window": refresh with no model call was verified live on 12 Dec 2026 (3 refreshes
+  in 125 s); goals landing on an open screen are recorded in rewind mode (above). Re-run
+  `node scripts/live-watch.mjs 30` during any match window for a live record.

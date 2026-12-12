@@ -1,0 +1,112 @@
+{
+ "from": "2026-12-12T19:12:00Z",
+ "to": "2026-12-12T20:30:00Z",
+ "base": "fixtures/today.json",
+ "changes": [
+  {
+   "at": "2026-12-12T19:13:47Z",
+   "id": 565892,
+   "home": 2,
+   "away": 2,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T19:13:47Z",
+   "id": 560689,
+   "home": 2,
+   "away": 2,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T19:15:55Z",
+   "id": 564779,
+   "home": 0,
+   "away": 4,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T19:15:55Z",
+   "id": 567374,
+   "home": 1,
+   "away": 1,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T19:18:03Z",
+   "id": 564779,
+   "home": 0,
+   "away": 5,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T19:20:11Z",
+   "id": 560689,
+   "home": 2,
+   "away": 3,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T19:22:19Z",
+   "id": 560689,
+   "home": 3,
+   "away": 3,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T19:25:31Z",
+   "id": 564779,
+   "home": 0,
+   "away": 6,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T19:30:51Z",
+   "id": 558809,
+   "home": 2,
+   "away": 0,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T19:41:31Z",
+   "id": 558809,
+   "home": 3,
+   "away": 0,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T19:55:23Z",
+   "id": 567374,
+   "home": 1,
+   "away": 2,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T20:03:23Z",
+   "id": 559595,
+   "home": 0,
+   "away": 1,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T20:08:43Z",
+   "id": 559599,
+   "home": 1,
+   "away": 0,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T20:09:47Z",
+   "id": 558802,
+   "home": 0,
+   "away": 1,
+   "status": "IN_PLAY"
+  },
+  {
+   "at": "2026-12-12T20:24:43Z",
+   "id": 558490,
+   "home": 0,
+   "away": 1,
+   "status": "IN_PLAY"
+  }
+ ]
+}
