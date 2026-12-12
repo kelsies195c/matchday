@@ -9,3 +9,6 @@ secrets/
 *.tsbuildinfo
 next-env.d.ts
 test-results/
+video/takes/
+video/build/
+video/out/

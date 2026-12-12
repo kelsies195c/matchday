@@ -1,0 +1,10 @@
+{
+  "l1": "Goals land on the screen by themselves. No model call. Just live data.",
+  "l2": "Ask about any club, and a model writes the screen for it, in Open U I Lang.",
+  "l3": "Form, next match, the numbers that matter. Every figure comes from football data dot org, never from the model.",
+  "l4": "Want more? Just say it. The rest of the screen stays as it is.",
+  "l5": "Under every screen is a small program the model wrote. Its queries fetch the data.",
+  "l6": "Switch the league, and the query runs again. Zero model calls.",
+  "l7": "Pin it to My Matchday. Reload, and it's back in an instant, still live.",
+  "l8": "Matchday. Built with Open U I."
+}
