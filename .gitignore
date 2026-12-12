@@ -1,0 +1,11 @@
+node_modules/
+.next/
+dist/
+out/
+.env
+.env.*
+secrets/
+.delay/
+*.tsbuildinfo
+next-env.d.ts
+test-results/
