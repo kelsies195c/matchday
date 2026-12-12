@@ -10,6 +10,9 @@ import { COMP, TEAMS } from "./teams";
 import { TOOL_NAMES } from "./tools";
 
 const parser = createParser(spec.schema as unknown as LibraryJSONSchema, "Screen");
+const DEFS = (spec.schema as unknown as { $defs: Record<string, { required?: string[] }> }).$defs;
+/** A wrong type on a required prop drops the whole component (spec 8.2), so it is worth a repair round. */
+const requiredProp = (component: string, path: string) => !!DEFS[component]?.required?.includes(path.split("/")[1] ?? "");
 
 export interface Problem {
   statement?: string;
@@ -66,11 +69,30 @@ export function adoptStrays(source: string): string {
     return st && /^\w+\s*=\s*[A-Z]\w*\(/.test(st.text) && !stmts.some((o) => o.id !== id && used.test(o.text.replace(/^\w+\s*=/, "")));
   });
   if (!orphans.length) return program;
-  const root = stmts.find((s) => s.id === "root");
+  // The last root is the one that counts (spec 2.4).
+  const at = stmts.map((s) => s.id).lastIndexOf("root");
+  const root = stmts[at];
   if (!root || !/\]\s*\)\s*$/.test(root.text)) return program;
   const fixed = root.text.replace(/\s*\]\s*\)\s*$/, (end) => `${/\[\s*$/.test(root.text.replace(end, "")) ? "" : ", "}${orphans.join(", ")}])`);
-  program = stmts.map((s) => (s.id === "root" ? fixed : s.text)).join("\n");
-  return program;
+  return stmts.map((s, i) => (i === at ? fixed : s.text)).join("\n");
+}
+
+/**
+ * One statement per name (the later one wins, as in the spec, at the first one's place), and root first,
+ * so a replayed or re-streamed screen shows its frame at once. Order doesn't change meaning.
+ */
+export function rootFirst(program: string): string {
+  const byId = new Map<string, string>();
+  for (const s of statements(program)) byId.set(s.id, s.text);
+  const ids = [...byId.keys()];
+  if (byId.has("root")) ids.splice(ids.indexOf("root"), 1), ids.unshift("root");
+  return ids.map((id) => byId.get(id)!).join("\n");
+}
+
+const COMPONENTS = new Set(Object.keys(DEFS));
+/** `FollowUps = ["a", "b"]` names a statement after a component; make it the component call it meant. */
+export function fixComponentNamedStatements(program: string): string {
+  return program.replace(/^([A-Z][A-Za-z]*)\s*=\s*(?!\1\()(.+)$/gm, (all, name: string, value: string) => (COMPONENTS.has(name) ? `${name.toLowerCase()}Auto = ${name}(${value})` : all));
 }
 
 const DATEISH = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b\d{1,2}(st|nd|rd|th)\b|\b20\d\d\b|\b\d{1,2}[/.]\d{1,2}\b/i;
@@ -82,7 +104,7 @@ export function dropTypedDates(program: string): string {
 
 export function guard(raw: string, opts: { final?: boolean } = {}): Guarded {
   const final = opts.final ?? true;
-  const source = final ? dropTypedDates(adoptStrays(extractProgram(raw))) : extractProgram(raw);
+  const source = final ? rootFirst(dropTypedDates(adoptStrays(fixComponentNamedStatements(extractProgram(raw))))) : extractProgram(raw);
   const problems: Problem[] = [];
   const res = parser.parse(source);
 
@@ -90,16 +112,24 @@ export function guard(raw: string, opts: { final?: boolean } = {}): Guarded {
     if (e.severity === "warning") continue;
     if (!final && (e.code === "missing-required" || e.code === "null-required")) continue;
     const inline = e.code === "inline-reserved";
+    const dropped = e.code === "type-mismatch" && requiredProp(e.component, e.path);
     problems.push({
       statement: e.statementId,
       message: e.message,
-      hint: inline ? "Give every Query its own statement (name = Query(...)) and pass the name." : undefined,
-      fatal: e.code === "unknown-component" || inline,
+      hint: inline ? "Give every Query its own statement (name = Query(...)) and pass the name." : dropped ? "List props always take [...], even for one item." : undefined,
+      fatal: e.code === "unknown-component" || inline || dropped,
     });
   }
   if (final && !/^\s*root\s*=\s*Screen\(/m.test(source)) problems.push({ message: "There is no `root = Screen(...)` statement.", hint: "Start with root = Screen(title, subtitle, [blocks]).", fatal: true });
-  if (final && res.meta.unresolved.length)
-    problems.push({ message: `Referenced but never defined: ${res.meta.unresolved.join(", ")}.`, hint: "Define every name you reference, or remove it from the lists.", fatal: false });
+  if (final && res.meta.unresolved.length) {
+    // A lowercase name called like a function is an invented call; a missing name in a list just vanishes.
+    const called = res.meta.unresolved.filter((n) => new RegExp(`\\b${n}\\(`).test(source));
+    problems.push({
+      message: `Referenced but never defined: ${res.meta.unresolved.join(", ")}.`,
+      hint: called.length ? `${called.join(", ")}(...) is not a function: Query results are statements (x = Query(...)), and the only functions are the @ built-ins.` : "Define every name you reference, or remove it from the lists.",
+      fatal: called.length > 0,
+    });
+  }
 
   const refresh = new Map<string, number>();
   for (const q of res.queryStatements) {

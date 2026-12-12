@@ -59,9 +59,9 @@ export function clubColors(s: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
-/** The colour to draw a team with: its first colour that shows on white, else a neutral. */
+/** The colour to draw a team with: its first real colour (Dortmund is yellow, not black), else black, else a neutral. */
 export function accent(colors: string[]): string {
-  return colors.find((c) => c !== "#ffffff") ?? "#5b6470";
+  return colors.find((c) => c !== "#ffffff" && c !== "#151515") ?? colors.find((c) => c !== "#ffffff") ?? "#5b6470";
 }
 
 export interface TeamRef {

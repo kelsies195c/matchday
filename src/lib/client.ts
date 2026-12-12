@@ -1,0 +1,131 @@
+// Browser side: the tool provider the Renderer runs Queries with, the screen stream reader, and pins.
+
+import { CONTROL, extractProgram } from "./program";
+
+// ---------- tools ----------
+export interface Freshness {
+  /** oldest "updated" among this screen's data (ms) */
+  oldest: number | null;
+  stale: boolean;
+  /** some query on the screen is a live one (in-play matches) */
+  live: boolean;
+  error: string | null;
+}
+
+/**
+ * A toolProvider for one rendered screen. Every Query goes to /api/tools/<name>; the server answers from
+ * its cache, so refresh timers on many screens never multiply football-data.org calls.
+ */
+export function makeToolProvider(onFresh?: (f: Freshness) => void) {
+  const metas = new Map<string, { updated: number; stale: boolean; live: boolean }>();
+  let error: string | null = null;
+  const report = () => {
+    const ms = [...metas.values()];
+    onFresh?.({ oldest: ms.length ? Math.min(...ms.map((m) => m.updated)) : null, stale: ms.some((m) => m.stale), live: ms.some((m) => m.live), error });
+  };
+  const call = (name: string) => async (args: Record<string, unknown>) => {
+    const qs = new URLSearchParams({ args: JSON.stringify(args ?? {}), tz: String(new Date().getTimezoneOffset()) });
+    const res = await fetch(`/api/tools/${name}?${qs}`);
+    const body = await res.json().catch(() => ({ error: "Bad response from the server" }));
+    if (!res.ok) {
+      error = body.error ?? `Tool ${name} failed`;
+      report();
+      throw new Error(error!);
+    }
+    error = null;
+    if (body.updated) metas.set(`${name}:${JSON.stringify(args)}`, { updated: Date.parse(body.updated), stale: !!body.stale, live: (body.live ?? 0) > 0 || body.next?.status === "live" });
+    report();
+    return body;
+  };
+  return Object.fromEntries(["matches", "standings", "team", "head2head", "scorers", "teams", "competitions"].map((n) => [n, call(n)]));
+}
+
+// ---------- screen stream ----------
+export interface AskOptions {
+  question: string;
+  current?: string;
+  replay?: boolean;
+  signal?: AbortSignal;
+  /** the program text so far (model text; for edits, just the patch) */
+  onText: (text: string) => void;
+  onRepair?: (why: string) => void;
+}
+export interface AskResult {
+  program: string;
+  source: "model" | "repaired" | "fallback" | "replay";
+  problems: string[];
+}
+
+export function todayLabel() {
+  const d = new Date();
+  const date = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return `${date} (${tz})`.slice(0, 79);
+}
+
+export async function askScreen(o: AskOptions): Promise<AskResult> {
+  const res = await fetch("/api/screen", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question: o.question, current: o.current, replay: o.replay, today: todayLabel() }),
+    signal: o.signal,
+  });
+  if (!res.ok || !res.body) throw new Error((await res.json().catch(() => null))?.error ?? "The server didn't answer. Try again.");
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = ""; // the unfinished last line
+  let attempt = ""; // finished lines of the current attempt
+  let frame = 0;
+  const flush = () => {
+    frame = 0;
+    o.onText(extractProgram(attempt + (buf.startsWith("#") ? "" : buf)));
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split("\n");
+    buf = lines.pop()!;
+    for (const line of lines) {
+      if (!line.startsWith(CONTROL)) {
+        attempt += line + "\n";
+        continue;
+      }
+      const [kind, ...rest] = line.slice(CONTROL.length).split(" ");
+      const payload = rest.join(" ");
+      if (kind === "final") {
+        if (frame) cancelAnimationFrame(frame);
+        return JSON.parse(payload) as AskResult;
+      }
+      if (kind === "repair") {
+        attempt = "";
+        o.onRepair?.(JSON.parse(payload));
+      }
+      if (kind === "error") throw new Error(payload === "timeout" ? "The model took too long. Try again." : "The model stopped mid-answer. Try again.");
+    }
+    if (!frame) frame = requestAnimationFrame(flush);
+  }
+  throw new Error("The answer ended early. Try again.");
+}
+
+// ---------- pins ----------
+export interface Pin {
+  id: string;
+  title: string;
+  question: string;
+  program: string;
+  pinnedAt: number;
+}
+const PINS = "matchday.pins.v1";
+
+export function loadPins(store: Pick<Storage, "getItem"> = localStorage): Pin[] {
+  try {
+    const v = JSON.parse(store.getItem(PINS) ?? "[]");
+    return Array.isArray(v) ? v.filter((p) => p && typeof p.program === "string") : [];
+  } catch {
+    return [];
+  }
+}
+export function savePins(pins: Pin[], store: Pick<Storage, "setItem"> = localStorage) {
+  store.setItem(PINS, JSON.stringify(pins));
+}

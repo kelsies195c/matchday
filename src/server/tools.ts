@@ -153,19 +153,34 @@ export const seasonPath = (code: string) => `/competitions/${code}/matches`;
 export const standingsPath = (code: string) => `/competitions/${code}/standings`;
 export const scorersPath = (code: string) => `/competitions/${code}/scorers?limit=50`;
 
+/** The plain /matches list: football-data's own "today", which in practice updates first. */
+export const LIVE_PATH = "/matches";
+
+/** Of two copies of a match, the one football-data updated last. */
+const newer = (a: RawMatch | undefined, b: RawMatch) => (a && (a.lastUpdated ?? "") >= (b.lastUpdated ?? "") ? a : b);
+
+/**
+ * Matches around today, newest copy of each. football-data serves different URLs from caches of different
+ * ages (a dated query can lag the plain /matches by minutes), so both are read and merged by lastUpdated.
+ */
 async function liveMap(r: Read, now: number) {
-  const today = await r.get<RawMatches>(todayPath(now), TTL.live);
-  return new Map(today.matches.map((m) => [m.id, m]));
+  const [range, plain] = await Promise.all([r.get<RawMatches>(todayPath(now), TTL.live), r.get<RawMatches>(LIVE_PATH, TTL.live).catch(() => ({ matches: [] as RawMatch[] }))]);
+  const map = new Map<number, RawMatch>();
+  for (const m of [...range.matches, ...plain.matches]) map.set(m.id, newer(map.get(m.id), m));
+  return map;
 }
 
-/** A competition's season fixtures, with today's matches swapped for the fresher live copies. */
+/** A competition's season fixtures, with each match swapped for a fresher live copy when there is one. */
 async function season(r: Read, code: string, now: number): Promise<RawMatch[]> {
   const [s, live] = await Promise.all([r.get<RawMatches>(seasonPath(code), TTL.season), liveMap(r, now)]);
   return s.matches.map((m) => {
     const l = live.get(m.id);
-    return { ...(l ?? m), competition: m.competition ?? l?.competition ?? s.competition };
+    return { ...(l ? newer(m, l) : m), competition: m.competition ?? l?.competition ?? s.competition };
   });
 }
+
+/** Still "scheduled" three hours after kick-off: the source hasn't caught up; not a fixture to come. */
+const stalled = (m: RawMatch, now: number) => STATUS[m.status] === "upcoming" && Date.parse(m.utcDate) < now - 3 * 3600_000;
 
 // ---------- argument checks ----------
 function compArg(v: unknown, required: true): string;
@@ -249,7 +264,7 @@ export async function matches(args: Record<string, unknown>, ctx: ToolCtx) {
       const [from, to] = weekendWindow(now, ctx.tz);
       raw = raw.filter((m) => Date.parse(m.utcDate) >= from && Date.parse(m.utcDate) < to);
     } else if (when === "upcoming") {
-      raw = raw.filter((m) => ["upcoming", "live", "ht"].includes(STATUS[m.status]) && Date.parse(m.utcDate) < now + days * DAY);
+      raw = raw.filter((m) => ["upcoming", "live", "ht"].includes(STATUS[m.status]) && !stalled(m, now) && Date.parse(m.utcDate) < now + days * DAY);
     } else {
       raw = raw.filter((m) => STATUS[m.status] === "ft" && Date.parse(m.utcDate) > now - days * DAY);
     }
@@ -339,7 +354,7 @@ export async function standings(args: Record<string, unknown>, ctx: ToolCtx) {
   }
   // The next fixtures of the clubs in the slice: what a title race or a relegation fight hinges on.
   const ids = new Set(slice.map((x) => x.team.id));
-  const next = zone === "all" ? [] : fixtures.filter((m) => STATUS[m.status] !== "ft" && STATUS[m.status] !== "off" && (ids.has(m.homeTeam.id!) || ids.has(m.awayTeam.id!)) && Date.parse(m.utcDate) < ctx.now + 21 * DAY).sort(byDate).slice(0, 12);
+  const next = zone === "all" ? [] : fixtures.filter((m) => STATUS[m.status] !== "ft" && STATUS[m.status] !== "off" && !stalled(m, ctx.now) && (ids.has(m.homeTeam.id!) || ids.has(m.awayTeam.id!)) && Date.parse(m.utcDate) < ctx.now + 21 * DAY).sort(byDate).slice(0, 12);
   return {
     competition: { code: comp, name: COMP.get(comp)?.short ?? st.competition.name, emblem: st.competition.emblem },
     matchday: st.season.currentMatchday,
@@ -374,7 +389,7 @@ export async function team(args: Record<string, unknown>, ctx: ToolCtx) {
   };
   const form = done.slice(-5).map((m) => matchRow(m, id));
   const live = mine.find((m) => isLive(STATUS[m.status]));
-  const next = live ?? mine.find((m) => STATUS[m.status] === "upcoming");
+  const next = live ?? mine.find((m) => STATUS[m.status] === "upcoming" && !stalled(m, ctx.now));
   const played = row?.playedGames ?? leagueDone.length;
   const conceded = (m: RawMatch) => (m.homeTeam.id === id ? m.score.fullTime.away : m.score.fullTime.home) ?? 0;
   const colors = clubColors(t.colors);
@@ -401,7 +416,7 @@ export async function team(args: Record<string, unknown>, ctx: ToolCtx) {
     formPoints: form.reduce((s, m) => s + (m.result === "W" ? 3 : m.result === "D" ? 1 : 0), 0),
     last: done.length ? matchRow(done[done.length - 1], id) : null,
     next: next ? matchRow(next, id) : null,
-    upcoming: mine.filter((m) => STATUS[m.status] === "upcoming").slice(0, 5).map((m) => matchRow(m, id)),
+    upcoming: mine.filter((m) => STATUS[m.status] === "upcoming" && !stalled(m, ctx.now)).slice(0, 5).map((m) => matchRow(m, id)),
     ...r.meta(),
   };
 }

@@ -19,8 +19,11 @@ $md = null
 round = Query("matches", {competition: "PL", when: "matchday", matchday: $md}, {rows: [], matchday: null}, 300)
 step = Stepper("Matchday", $md, 1, 38, round.matchday)
 list = FixtureList(round.rows, "day")
+$league = "PD"
+leagues = Query("competitions", {}, {rows: []})
+pickLeague = Picker("League", leagues.rows, $league)
 $club = 86
-clubs = Query("teams", {competition: "PD"}, {rows: []})
+clubs = Query("teams", {competition: $league}, {rows: []})
 pick = Picker("Club", clubs.rows, $club)
 club = Query("team", {team: $club}, {team: {}, form: []}, 60)`,
 
@@ -50,8 +53,8 @@ function rules(today: string) {
     "Write each Query with a refresh interval in seconds as the 4th argument: matches when today or live -> 60, other matches -> 300, team -> 60, standings, scorers and head2head -> 600.",
     "Statement style: root first, listing statement NAMES only: root = Screen(\"Arsenal lately\", t.competition.name, [head, formSec, nextSec, more]). Every block is its own statement on its own line. The app renders each finished line while the rest streams in.",
     "Compose the screen for THIS question from the small parts. Different questions must give visibly different screens: a club's run -> TeamHeader, FormStrip, ScoreCard of t.next, a few Metrics, its table neighbours (standings around the team, TableSlice compact). Fixtures for a weekend -> matches with when weekend in a FixtureList grouped by day, maybe a Picker for the competition. Today / live -> ScoreCards first. A relegation or title fight -> standings bottom or top slice in a TableSlice with columns gaps or race, plus FixtureList of its fixtures (their next games). Two clubs -> Versus with StatBars, H2HRecord, the meetings as a FixtureList. Top scorers -> Table with Col. Use only the parts the question needs.",
-    "Layout: put 2-5 Sections in Screen. Sections sit in two columns on wide screens; give the main visual wide=true when it is a long list or a full table. Row only holds Metrics, Tags, Pickers or a Stepper.",
-    "Filters: when the fan may want another club, competition or matchday, declare a $variable with the real default, pass it in the Query args, and bind it to a Picker (items from the teams or competitions tool) or a Stepper. Never use @ToAssistant for a filter.",
+    "Layout: a screen has 3-6 blocks; give every list or table a titled Section. Put 2-5 Sections in Screen. Sections sit in two columns on wide screens; give the main visual wide=true when it is a long list or a full table. Row only holds Metrics, Tags, Pickers or a Stepper.",
+    "Filters: when the fan may want another club, competition or matchday, declare a $variable with the real default, pass it in the Query args, and bind it to a Picker (items from the teams or competitions tool) or a Stepper, placed first in root's list inside a Row. A screen with a filter keeps its headline true for every choice (\"Relegation fight\", not \"La Liga relegation fight\") and takes its subtitle from the Query (r.label or r.competition.name). Never use @ToAssistant for a filter.",
     "Titles: the headline is 2-5 plain words written by you (club names are fine, numbers are not). The subtitle is a Query field such as r.label or t.competition.name, or plain words with no numbers or dates.",
     "Text: at most one short sentence, only when it helps. Never describe what the screen shows. Never claim facts (injuries, transfers, lineups); the data has none.",
     "End every screen with FollowUps of 2-3 short questions the fan would ask next, naming clubs by name.",

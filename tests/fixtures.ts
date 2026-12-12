@@ -1,7 +1,7 @@
 // Recorded football-data.org responses (fixtures/), served through a real upstream with no network.
 import { readdirSync, readFileSync } from "node:fs";
 import { createUpstream } from "@/server/upstream";
-import { todayPath, type ToolCtx } from "@/server/tools";
+import { LIVE_PATH, todayPath, type ToolCtx } from "@/server/tools";
 
 const dir = new URL("../fixtures/", import.meta.url).pathname;
 /** When today.json was recorded: matches were in play. */
@@ -17,6 +17,7 @@ export function fixtureUpstream(now = NOW) {
   });
   for (const f of readdirSync(dir)) {
     const body = JSON.parse(readFileSync(dir + f, "utf8"));
+    if (f === "today.json") up.seed(LIVE_PATH, body, now);
     up.seed(f === "today.json" ? todayPath(now) : decodeURIComponent(f.replace(/\.json$/, "")), body, now);
   }
   return up;

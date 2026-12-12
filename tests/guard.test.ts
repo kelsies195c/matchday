@@ -88,3 +88,43 @@ describe("guard cleanups", () => {
     expect(guard(`root = Screen("Fight", "Bottom seven with points gaps", [a])\na = Text("x")`).program).toContain("Bottom seven");
   });
 });
+
+describe("root first", () => {
+  it("moves root to the top", () => {
+    const g = guard(`a = Text("x")\nroot = Screen("T", null, [a])`);
+    expect(g.program.startsWith("root = Screen")).toBe(true);
+  });
+});
+
+describe("guard: drops that need a repair", () => {
+  it("a single child where a list is required", () => {
+    const g = guard(`root = Screen("T", null, [a])\na = Section("x", Text("y"))`);
+    expect(g.fatal).toBe(true);
+    expect(repairMessage(g.problems)).toMatch(/\[\.\.\.\]/);
+  });
+  it("an invented function call", () => {
+    const g = guard(`root = Screen("T", null, [b])\nb = Picker("C", competitions().rows, $comp)`);
+    expect(g.fatal).toBe(true);
+    expect(repairMessage(g.problems)).toMatch(/not a function/);
+  });
+  it("a missing name in a list is fine", () => {
+    expect(guard(`root = Screen("T", null, [a, ghost])\na = Text("x")`).fatal).toBe(false);
+  });
+});
+
+describe("guard: model slips fixed in code", () => {
+  it("FollowUps = [...] becomes a FollowUps block on the screen; duplicates collapse", () => {
+    const g = guard(`root = Screen("A", null, [a])\na = Text("x")\nroot = Screen("A", null, [a])\nFollowUps = ["Next?"]`);
+    expect(g.fatal).toBe(false);
+    expect(g.program.match(/^root =/gm)).toHaveLength(1);
+    expect(g.program).toContain('followupsAuto = FollowUps(["Next?"])');
+    expect(g.program).toMatch(/root = Screen\("A", null, \[a, followupsAuto\]\)/);
+  });
+});
+
+describe("guard: two roots", () => {
+  it("adopts strays into the root that counts (the last one)", () => {
+    const g = guard(`root = Screen("A", null, [q])\nq = Query("matches", {when: "today"}, {rows: []})\nlist = FixtureList(q.rows)\nroot = Screen("A", null, [list])\nFollowUps(["Next?"])`);
+    expect(g.program.split("\n")[0]).toBe('root = Screen("A", null, [list, extra1])');
+  });
+});

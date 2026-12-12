@@ -127,3 +127,24 @@ describe("weekend window", () => {
     expect(r.fixtures.every((m) => ids.has(m.home.id) || ids.has(m.away.id))).toBe(true);
   });
 });
+
+describe("live copies", () => {
+  it("each match comes from whichever football-data URL updated it last", async () => {
+    const { fixtureUpstream, NOW } = await import("./fixtures");
+    const { LIVE_PATH, todayPath } = await import("@/server/tools");
+    const { readFileSync } = await import("node:fs");
+    const today = JSON.parse(readFileSync(new URL("../fixtures/today.json", import.meta.url), "utf8"));
+    const m = today.matches.find((x: { status: string }) => x.status === "IN_PLAY");
+    const older = { ...today, matches: today.matches.map((x: { id: number }) => (x.id === m.id ? { ...m, status: "TIMED", lastUpdated: "2026-12-10T00:00:00Z" } : x)) };
+    const up = fixtureUpstream();
+    up.seed(todayPath(NOW), older, NOW);
+    up.seed(LIVE_PATH, today, NOW);
+    const r = await matches({ when: "today" }, { up, now: NOW, tz: 0 });
+    expect(r.rows.find((x) => x.id === m.id)!.status).toBe("live");
+  });
+
+  it("Dortmund is drawn in yellow, not black", async () => {
+    const r = await team({ team: 4 }, ctx());
+    expect(r.team.color).toBe("#f2c500");
+  });
+});

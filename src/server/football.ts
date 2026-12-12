@@ -1,7 +1,7 @@
 // The one upstream client of this server process, plus pre-warming of the resources most screens read.
 
 import { COMPETITIONS } from "./teams";
-import { scorersPath, seasonPath, standingsPath, todayPath, TOOLS, ToolError, type ToolName } from "./tools";
+import { LIVE_PATH, scorersPath, seasonPath, standingsPath, todayPath, TOOLS, ToolError, type ToolName } from "./tools";
 import { createUpstream, TTL, type Upstream } from "./upstream";
 
 const g = globalThis as unknown as { __matchdayUp?: Upstream; __matchdayWarm?: number };
@@ -21,14 +21,14 @@ const WARM = ["PL", "PD", "BL1", "SA", "FL1", "CL"];
 
 /**
  * Pre-warm at low priority, at most once a minute: today's matches, then tables and fixture lists of the
- * main competitions. Cached entries cost nothing, so steady state is ~1 call/min for today plus
+ * main competitions. Cached entries cost nothing, so steady state is ~2 calls/min for today plus
  * 12 per 10 min for the rest, leaving the other calls of the budget to fans' own questions.
  */
 export function warm(now = Date.now()) {
   if (g.__matchdayWarm && now - g.__matchdayWarm < 60_000) return;
   g.__matchdayWarm = now;
   const up = upstream();
-  const paths: [string, number][] = [[todayPath(now), TTL.live]];
+  const paths: [string, number][] = [[LIVE_PATH, TTL.live], [todayPath(now), TTL.live]];
   for (const c of WARM) paths.push([standingsPath(c), TTL.standings], [seasonPath(c), TTL.season]);
   paths.push([scorersPath("PL"), TTL.scorers]);
   for (const [p, ttl] of paths) up.get(p, ttl, "warm").catch(() => {});

@@ -36,7 +36,7 @@ export const asTeam = (v: unknown): TeamRef | null => (isTeam(v) ? v : v && type
 
 // ---------- time, in the reader's timezone ----------
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(undefined, o);
-const kickoff = (iso: string) => fmt({ hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+const kickoff = (iso: string) => fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
 export function dayLabel(iso: string, now = new Date()) {
   const d = new Date(iso);
   const key = (x: Date) => x.toLocaleDateString("en-CA");
@@ -209,8 +209,15 @@ export function ScoreCardView({ match, big = true }: { match: unknown; big?: boo
   );
 }
 
+/** Live first, then still to come, then finished: what a fan looks for on a busy day. */
+const ORDER: Record<string, number> = { live: 0, ht: 0, upcoming: 1, ft: 2, off: 3 };
+
 export function ScoreCardsView({ matches, empty }: { matches: unknown; empty?: string }) {
-  const list = arr<MatchRow>(matches).filter(isMatch);
+  const list = arr<MatchRow>(matches)
+    .filter(isMatch)
+    .map((m, i) => [m, i] as const)
+    .sort((a, b) => (ORDER[a[0].status] ?? 1) - (ORDER[b[0].status] ?? 1) || a[1] - b[1])
+    .map(([m]) => m);
   if (!list.length) return <Empty>{empty ?? "No matches."}</Empty>;
   return (
     <div className="scores">
@@ -328,8 +335,10 @@ export function TableSliceView({ standings, columns = "compact", highlight }: { 
             <tr key={r.team.id} className={`z-${r.zone || "none"}${hl.has(r.team.id) ? " is-hl" : ""}${i > 0 && rows[i - 1].pos !== r.pos - 1 ? " is-gap" : ""}${i > 0 && rows[i - 1].zone !== r.zone ? " is-cut" : ""}`}>
               <td className="t-pos num">{r.pos}</td>
               <td className="t-team">
-                <Crest team={r.team} size={20} />
-                <span>{r.team.name}</span>
+                <span className="t-teamcell">
+                  <Crest team={r.team} size={20} />
+                  {r.team.name}
+                </span>
               </td>
               <td className="t-n num">{r.played}</td>
               {columns === "full" ? (
