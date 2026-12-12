@@ -39,16 +39,19 @@ const ago = (ms: number) => {
 function FreshnessLine({ f }: { f: Freshness | null }) {
   const [, tick] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => tick((n) => n + 1), 10_000);
+    const t = setInterval(() => tick((n) => n + 1), 2_000);
     return () => clearInterval(t);
   }, []);
+  // The free data tier allows 10 calls a minute; a cold server queues its first fetches.
+  if (f?.waitingSince && Date.now() - f.waitingSince > 4000)
+    return <p className="fresh fresh--warn">Waiting for football-data.org: the free tier allows 10 calls a minute, so this fetch is queued. It fills in by itself.</p>;
   if (!f || (!f.oldest && !f.error)) return <p className="fresh">Fetching live data…</p>;
   if (f.error && !f.oldest) return <p className="fresh fresh--warn">{f.error}</p>;
   return (
     <p className={`fresh${f.stale ? " fresh--warn" : ""}`}>
       {f.live ? <span className="fresh__dot" aria-hidden /> : null}
       {f.live ? "Live scores, " : ""}updated {ago(f.oldest!)}
-      {f.stale ? ", showing the last copy while the data source catches up" : ""}
+      {f.stale ? ". Part of it is an older copy; football-data.org is busy and it refreshes by itself" : ""}
     </p>
   );
 }

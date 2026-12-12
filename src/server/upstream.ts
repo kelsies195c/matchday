@@ -60,7 +60,7 @@ export function createUpstream(opts: Options) {
   // Sliding window: start times of the upstream calls in the last windowMs. A plain token bucket
   // can let 2x the limit through around a refill; this can't exceed `limit` in any window.
   const stamps: number[] = [];
-  const queue: { pri: Priority; run: () => void }[] = [];
+  const queue: { pri: Priority; path: string; run: () => void }[] = [];
   let blockedUntil = 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let calls = 0;
@@ -88,14 +88,15 @@ export function createUpstream(opts: Options) {
   }
 
   /** Queue a job; user requests go ahead of pre-warming. */
-  function schedule<T>(pri: Priority, job: () => Promise<T>): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      const item = { pri, run: () => void job().then(resolve, reject) };
-      const at = pri === "user" ? queue.findIndex((q) => q.pri === "warm") : -1;
-      if (at === -1) queue.push(item);
-      else queue.splice(at, 0, item);
-      pump();
-    });
+  function enqueue(item: (typeof queue)[number]) {
+    const at = item.pri === "user" ? queue.findIndex((q) => q.pri === "warm") : -1;
+    if (at === -1) queue.push(item);
+    else queue.splice(at, 0, item);
+    pump();
+  }
+
+  function schedule<T>(pri: Priority, path: string, job: () => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve, reject) => enqueue({ pri, path, run: () => void job().then(resolve, reject) }));
   }
 
   async function fetchFresh(path: string): Promise<Fetched> {
@@ -119,8 +120,12 @@ export function createUpstream(opts: Options) {
   function start(path: string, pri: Priority): Promise<Fetched> {
     let p = inflight.get(path);
     if (!p) {
-      p = schedule(pri, () => fetchFresh(path)).finally(() => inflight.delete(path));
+      p = schedule(pri, path, () => fetchFresh(path)).finally(() => inflight.delete(path));
       inflight.set(path, p);
+    } else if (pri === "user") {
+      // A fan now waits on a queued warm-up of the same URL: it becomes a fan request.
+      const i = queue.findIndex((q) => q.path === path && q.pri === "warm");
+      if (i !== -1) enqueue({ ...queue.splice(i, 1)[0], pri: "user" });
     }
     return p;
   }

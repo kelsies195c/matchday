@@ -10,6 +10,8 @@ export interface Freshness {
   /** some query on the screen is a live one (in-play matches) */
   live: boolean;
   error: string | null;
+  /** when the oldest unanswered tool call started (ms), null when none */
+  waitingSince: number | null;
 }
 
 /**
@@ -18,14 +20,24 @@ export interface Freshness {
  */
 export function makeToolProvider(onFresh?: (f: Freshness) => void) {
   const metas = new Map<string, { updated: number; stale: boolean; live: boolean }>();
+  const pending = new Set<number>();
   let error: string | null = null;
   const report = () => {
     const ms = [...metas.values()];
-    onFresh?.({ oldest: ms.length ? Math.min(...ms.map((m) => m.updated)) : null, stale: ms.some((m) => m.stale), live: ms.some((m) => m.live), error });
+    onFresh?.({
+      oldest: ms.length ? Math.min(...ms.map((m) => m.updated)) : null,
+      stale: ms.some((m) => m.stale),
+      live: ms.some((m) => m.live),
+      error,
+      waitingSince: pending.size ? Math.min(...pending) : null,
+    });
   };
   const call = (name: string) => async (args: Record<string, unknown>) => {
     const qs = new URLSearchParams({ args: JSON.stringify(args ?? {}), tz: String(new Date().getTimezoneOffset()) });
-    const res = await fetch(`/api/tools/${name}?${qs}`);
+    const started = Date.now() + Math.random(); // unique key per call
+    pending.add(started);
+    report();
+    const res = await fetch(`/api/tools/${name}?${qs}`).finally(() => pending.delete(started));
     const body = await res.json().catch(() => ({ error: "Bad response from the server" }));
     if (!res.ok) {
       error = body.error ?? `Tool ${name} failed`;

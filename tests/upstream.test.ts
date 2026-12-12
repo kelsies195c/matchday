@@ -109,3 +109,25 @@ describe("pre-warming leaves room for fans", () => {
     vi.useRealTimers();
   });
 });
+
+describe("a fan joining a queued warm-up", () => {
+  it("lifts that request to fan priority", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-19T15:00:00Z") });
+    const order: string[] = [];
+    const up = createUpstream({
+      token: "t",
+      limit: 4,
+      fetchImpl: (async (url: string) => {
+        order.push(url.split("/v4")[1]);
+        return ok({});
+      }) as unknown as typeof fetch,
+    });
+    const warm = ["/w1", "/w2", "/w3", "/w4", "/w5"].map((p) => up.get(p, TTL.season, "warm"));
+    expect(order).toEqual(["/w1", "/w2"]); // warm-up may use half the window
+    await up.get("/w5", TTL.season); // a fan wants the same URL: served now, not after the warm queue
+    expect(order).toEqual(["/w1", "/w2", "/w5"]);
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    await Promise.all(warm);
+    vi.useRealTimers();
+  });
+});

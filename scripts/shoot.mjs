@@ -40,16 +40,15 @@ try {
     if (preset) await page.screenshot({ path: `${out}${name}-${w}-start.png` });
     // Mid-stream: the first finished block is on screen while the status is still busy.
     const t0 = Date.now();
-    try {
-      await page.waitForFunction(() => document.querySelector(".status.is-busy") && document.querySelectorAll(".screen__body > *").length >= 1, null, { timeout: 60_000, polling: 30 });
-      await page.screenshot({ path: `${out}${name}-${w}-mid.png` });
-    } catch {
-      console.log("no mid-stream frame caught");
-    }
+    // Stops waiting as soon as the stream ends, so fast answers don't cost a timeout.
+    await page.waitForFunction(() => !document.querySelector(".status.is-busy") || document.querySelectorAll(".screen__body > *").length >= 1, null, { timeout: 120_000, polling: 30 });
+    if (await page.$(".status.is-busy")) await page.screenshot({ path: `${out}${name}-${w}-mid.png` });
+    else console.log("no mid-stream frame caught");
     await page.waitForSelector(".status.is-busy", { state: "detached", timeout: 120_000 });
     const streamMs = Date.now() - t0;
-    await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(1500);
+    // Done when every Query has answered: the freshness line shows "updated ...".
+    await page.waitForFunction(() => /updated/.test(document.querySelector(".fresh")?.textContent ?? ""), null, { timeout: 120_000 }).catch(() => console.log("data not loaded in 120 s"));
+    await page.waitForTimeout(1200);
     await page.screenshot({ path: `${out}${name}-${w}-done.png`, fullPage: true });
     report[w] = {
       streamMs,
