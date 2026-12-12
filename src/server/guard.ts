@@ -81,6 +81,47 @@ export function adoptStrays(source: string): string {
  * One statement per name (the later one wins, as in the spec, at the first one's place), and root first,
  * so a replayed or re-streamed screen shows its frame at once. Order doesn't change meaning.
  */
+/** The root's child list: where it starts and ends in the text, and its top-level items. */
+function rootList(root: string): { start: number; end: number; items: string[] } | null {
+  let paren = 0;
+  let bracket = 0;
+  let start = -1;
+  let item = "";
+  const items: string[] = [];
+  for (let i = 0; i < root.length; i++) {
+    const c = root[i];
+    if (c === '"') {
+      const close = root.slice(i + 1).search(/(?<!\\)"/);
+      if (close < 0) return null;
+      if (start >= 0) item += root.slice(i, i + close + 2);
+      i += close + 1;
+      continue;
+    }
+    if (c === "(") paren++;
+    else if (c === ")") paren--;
+    if (start < 0) {
+      if (c === "[" && paren === 1) start = i;
+      continue;
+    }
+    if (c === "[" || c === "(") bracket++;
+    else if ((c === "]" || c === ")") && bracket > 0) bracket--;
+    else if (c === "]") {
+      if (item.trim()) items.push(item.trim());
+      return { start, end: i, items };
+    } else if (c === "," && bracket === 0) {
+      items.push(item.trim());
+      item = "";
+      continue;
+    }
+    item += c;
+  }
+  return null;
+}
+
+/**
+ * Root first (so the screen can stream), then the root's own order fixed: filters on top, where they
+ * change what's below them, and follow-up questions at the end, also after an edit appended a block.
+ */
 export function rootFirst(program: string): string {
   const byId = new Map<string, string>();
   for (const s of statements(program)) byId.set(s.id, s.text);
@@ -88,12 +129,15 @@ export function rootFirst(program: string): string {
   if (byId.has("root")) {
     ids.splice(ids.indexOf("root"), 1);
     ids.unshift("root");
-    // Follow-up questions close the screen, also after an edit appended a block behind them.
-    const follow = ids.filter((id) => /^\w+\s*=\s*FollowUps\(/.test(byId.get(id)!));
     const root = byId.get("root")!;
-    for (const f of follow) {
-      const moved = root.replace(new RegExp(`(\\[[^\\[]*?)\\b${f}\\s*,\\s*([^\\]]*)\\]\\s*\\)\\s*$`), `$1$2, ${f}])`);
-      if (moved !== root) byId.set("root", moved);
+    const list = rootList(root);
+    if (list) {
+      const kind = (item: string) => {
+        const text = /^\w+$/.test(item) ? (byId.get(item) ?? "").replace(/^\w+\s*=\s*/, "") : item;
+        return /^(Picker|Stepper)\(/.test(text) ? 0 : /^FollowUps\(/.test(text) ? 2 : 1;
+      };
+      const sorted = list.items.map((it, i) => [it, i] as const).sort((a, b) => kind(a[0]) - kind(b[0]) || a[1] - b[1]).map(([it]) => it);
+      if (sorted.some((it, i) => it !== list.items[i])) byId.set("root", `${root.slice(0, list.start + 1)}${sorted.join(", ")}${root.slice(list.end)}`);
     }
   }
   return ids.map((id) => byId.get(id)!).join("\n");

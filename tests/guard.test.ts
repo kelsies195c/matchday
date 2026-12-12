@@ -135,3 +135,17 @@ describe("follow-ups close the screen", () => {
     expect(g.program.split("\n")[0]).toBe('root = Screen("A", null, [a, s, more])');
   });
 });
+
+describe("root order", () => {
+  it("puts filters first and follow-ups last, with nested lists and strings left intact", () => {
+    const g = guard(`root = Screen("Fight, [bottom]", null, [more, Row([a, b]), Section("Games", [list], true), pick])
+s = Query("standings", {competition: $league}, {rows: []})
+a = Text("a")
+b = Text("b")
+list = Text("c")
+pick = Picker("League", [{value: "PD", label: "La Liga"}], $league)
+more = FollowUps(["Next?"])`);
+    expect(g.fatal).toBe(false);
+    expect(g.program.split("\n")[0]).toBe('root = Screen("Fight, [bottom]", null, [pick, Row([a, b]), Section("Games", [list], true), more])');
+  });
+});
