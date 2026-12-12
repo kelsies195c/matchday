@@ -102,3 +102,28 @@ describe("tools on recorded data", () => {
     expect(r.stale).toBe(false);
   });
 });
+
+describe("weekend window", () => {
+  it("is Friday to Monday in the fan's timezone, the current one from Friday on", async () => {
+    const { weekendWindow } = await import("@/server/tools");
+    const sat = Date.parse("2026-12-12T21:00:00Z"); // Saturday, Istanbul (UTC+3): Sunday 00:00
+    const [a, b] = weekendWindow(sat, -180);
+    expect(new Date(a).toISOString()).toBe("2026-12-10T21:00:00.000Z"); // Friday 00:00 Istanbul
+    expect(b - a).toBe(4 * 86_400_000);
+    const wed = Date.parse("2026-12-16T12:00:00Z");
+    expect(new Date(weekendWindow(wed, 0)[0]).toISOString()).toBe("2026-12-18T00:00:00.000Z");
+  });
+
+  it("matches when weekend in a competition", async () => {
+    const r = await matches({ competition: "PL", when: "weekend" }, ctx());
+    expect(r.rows.length).toBeGreaterThan(5);
+    expect(r.label).toBe("This weekend · Premier League");
+  });
+
+  it("a standings slice brings its clubs' next fixtures", async () => {
+    const r = await standings({ competition: "PD", zone: "bottom", size: 6 }, ctx());
+    const ids = new Set(r.rows.map((x) => x.team.id));
+    expect(r.fixtures.length).toBeGreaterThan(0);
+    expect(r.fixtures.every((m) => ids.has(m.home.id) || ids.has(m.away.id))).toBe(true);
+  });
+});

@@ -202,13 +202,22 @@ const involves = (m: RawMatch, id: number) => m.homeTeam.id === id || m.awayTeam
 const isLive = (s: Status) => s === "live" || s === "ht";
 
 // ---------- tools ----------
-export type When = "today" | "live" | "upcoming" | "recent" | "matchday";
+export type When = "today" | "live" | "weekend" | "upcoming" | "recent" | "matchday";
+
+/** The weekend round in the fan's timezone: Friday to Monday, this one from Friday on, else the next. */
+export function weekendWindow(now: number, tz: number): [number, number] {
+  const local = now - tz * 60_000;
+  const dow = new Date(local).getUTCDay();
+  const off = dow === 6 ? -1 : dow === 0 ? -2 : (5 - dow + 7) % 7;
+  const start = Math.floor(local / DAY) * DAY + off * DAY + tz * 60_000;
+  return [start, start + 4 * DAY];
+}
 
 export async function matches(args: Record<string, unknown>, ctx: ToolCtx) {
   const r = reader(ctx);
   const comp = compArg(args.competition);
   const team = teamArg(args.team);
-  const when = (["today", "live", "upcoming", "recent", "matchday"].includes(String(args.when)) ? args.when : "upcoming") as When;
+  const when = (["today", "live", "weekend", "upcoming", "recent", "matchday"].includes(String(args.when)) ? args.when : "upcoming") as When;
   const days = num(args.days, when === "recent" ? 14 : 7, 1, 60);
   const now = ctx.now;
   let raw: RawMatch[];
@@ -236,6 +245,9 @@ export async function matches(args: Record<string, unknown>, ctx: ToolCtx) {
       matchday = num(args.matchday, current ?? 1, 1, 60);
       raw = raw.filter((m) => m.matchday === matchday);
       label = `${COMP.get(comps[0])!.short} · Matchday ${matchday}`;
+    } else if (when === "weekend") {
+      const [from, to] = weekendWindow(now, ctx.tz);
+      raw = raw.filter((m) => Date.parse(m.utcDate) >= from && Date.parse(m.utcDate) < to);
     } else if (when === "upcoming") {
       raw = raw.filter((m) => ["upcoming", "live", "ht"].includes(STATUS[m.status]) && Date.parse(m.utcDate) < now + days * DAY);
     } else {
@@ -250,7 +262,7 @@ export async function matches(args: Record<string, unknown>, ctx: ToolCtx) {
   const rows = raw.slice(0, limit).map((m) => matchRow(m, team ?? undefined));
   if (!label) {
     const where = comp ? COMP.get(comp)!.short : team ? TEAMS.get(team)!.short : "";
-    const what = { today: "Today", live: "Live now", upcoming: "Coming up", recent: "Results", matchday: "" }[when];
+    const what = { today: "Today", live: "Live now", weekend: "This weekend", upcoming: "Coming up", recent: "Results", matchday: "" }[when];
     label = where ? `${what} · ${where}` : what;
   }
   return { label, when, matchday, count: rows.length, live: rows.filter((m) => isLive(m.status)).length, rows, ...r.meta() };
@@ -325,6 +337,9 @@ export async function standings(args: Record<string, unknown>, ctx: ToolCtx) {
     const from = Math.min(Math.max(0, at - Math.floor(size / 2)), Math.max(0, n - size));
     slice = rows.slice(from, from + size);
   }
+  // The next fixtures of the clubs in the slice: what a title race or a relegation fight hinges on.
+  const ids = new Set(slice.map((x) => x.team.id));
+  const next = zone === "all" ? [] : fixtures.filter((m) => STATUS[m.status] !== "ft" && STATUS[m.status] !== "off" && (ids.has(m.homeTeam.id!) || ids.has(m.awayTeam.id!)) && Date.parse(m.utcDate) < ctx.now + 21 * DAY).sort(byDate).slice(0, 12);
   return {
     competition: { code: comp, name: COMP.get(comp)?.short ?? st.competition.name, emblem: st.competition.emblem },
     matchday: st.season.currentMatchday,
@@ -334,6 +349,7 @@ export async function standings(args: Record<string, unknown>, ctx: ToolCtx) {
     safePos,
     zones: zones.map(({ zone, label }) => ({ zone, label })),
     rows: slice,
+    fixtures: next.map((m) => matchRow(m)),
     ...r.meta(),
   };
 }

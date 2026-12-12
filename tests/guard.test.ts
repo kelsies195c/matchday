@@ -60,3 +60,31 @@ describe("guard", () => {
     expect(p).toContain("head2head");
   });
 });
+
+describe("guard repairs", () => {
+  it("a Query inside a component call is a repair round", () => {
+    const g = guard(`root = Screen("T", null, [s])\ns = Section("x", [TableSlice(Query("standings", {competition: "PL"}, {rows: []}))])`);
+    expect(g.fatal).toBe(true);
+    expect(repairMessage(g.problems)).toMatch(/own statement/);
+  });
+
+  it("adopts a bare FollowUps line and unplaced blocks into root", () => {
+    const g = guard(`root = Screen("T", null, [a])\na = Text("x")\nb = Section("y", [Text("z")])\nFollowUps(["Next?"])`);
+    expect(g.fatal).toBe(false);
+    expect(g.program).toMatch(/root = Screen\("T", null, \[a, b, extra1\]\)/);
+    expect(g.program).toContain('extra1 = FollowUps(["Next?"])');
+  });
+});
+
+describe("guard cleanups", () => {
+  it("leaves the items of a multi-line call alone", () => {
+    const g = guard(`root = Screen("T", null, [\n  vs\n])\nvs = Versus(a, b, [\n  StatBar("Points", a.points, b.points)\n])\na = Query("team", {team: 5}, {team: {}})\nb = Query("team", {team: 4}, {team: {}})`);
+    expect(g.program).not.toContain("extra");
+    expect(g.fatal).toBe(false);
+  });
+
+  it("drops a typed date from the subtitle", () => {
+    expect(guard(`root = Screen("Weekend", "Saturday 13 & Sunday 14 December", [a])\na = Text("x")`).program).toContain('Screen("Weekend", null, [a])');
+    expect(guard(`root = Screen("Fight", "Bottom seven with points gaps", [a])\na = Text("x")`).program).toContain("Bottom seven");
+  });
+});

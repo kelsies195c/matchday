@@ -29,9 +29,9 @@ export const TOOL_SPECS: ToolSpec[] = [
   {
     name: "matches",
     description:
-      "Matches. when: today (every match of the fan's day, with live scores), live (in play now), upcoming (next `days`, default 7), recent (finished in the last `days`, default 14; with a team: its last `limit` results), matchday (one round of a competition; matchday defaults to the current one). Filter by competition and/or team. rows go to ScoreCards, FixtureList or FormStrip.",
+      "Matches. when: today (every match of the fan's day, with live scores), live (in play now), weekend (this or the next weekend round, Friday to Monday, in the fan's timezone), upcoming (next `days`, default 7), recent (finished in the last `days`, default 14; with a team: its last `limit` results), matchday (one round of a competition; matchday defaults to the current one). Filter by competition and/or team. rows go to ScoreCards, FixtureList or FormStrip.",
     inputSchema: obj({
-      when: s("string", "today | live | upcoming | recent | matchday"),
+      when: s("string", "today | live | weekend | upcoming | recent | matchday"),
       competition,
       team: teamId,
       matchday: s("number"),
@@ -43,7 +43,7 @@ export const TOOL_SPECS: ToolSpec[] = [
   {
     name: "standings",
     description:
-      "League table with zones, last-5 form, matches left and points gaps. zone: all | top | bottom | around (around a team). size = rows in the slice. With only a team, uses that team's league. Pass the whole result to TableSlice.",
+      "League table with zones, last-5 form, matches left and points gaps. zone: all | top | bottom | around (around a team). size = rows in the slice. With only a team, uses that team's league. Pass the whole result to TableSlice. For a slice (not all), fixtures = the next matches of the clubs in it (FixtureList).",
     inputSchema: obj({ competition, zone: s("string"), team: teamId, size: s("number") }),
     outputSchema: obj({
       competition: obj({ code: s("string"), name: s("string") }),
@@ -52,6 +52,7 @@ export const TOOL_SPECS: ToolSpec[] = [
       rows: arr(
         obj({ pos: s("number"), team: TEAM, played: s("number"), points: s("number"), gd: s("number"), form: arr(s("string")), remaining: s("number"), gapToSafety: s("number"), gapToLeader: s("number") }),
       ),
+      fixtures: arr(MATCH, "next matches of the clubs in the slice, three weeks ahead"),
       ...fresh,
     }),
   },
@@ -118,7 +119,7 @@ export const TOOL_SPECS: ToolSpec[] = [
 
 /** Seconds between refreshes for a Query of this tool (the guard writes it in when the model doesn't). */
 export function refreshFor(tool: string, when?: unknown): number | null {
-  if (tool === "matches") return when === "today" || when === "live" ? 60 : 300;
+  if (tool === "matches") return when === "today" || when === "live" || when === "weekend" ? 60 : 300;
   if (tool === "team") return 60; // its next match may be the live one
   if (tool === "standings" || tool === "scorers" || tool === "head2head") return 600;
   return null;

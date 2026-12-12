@@ -5,6 +5,7 @@
 import { createParser, split, tokenize, type ASTNode, type LibraryJSONSchema } from "@openuidev/lang-core";
 import spec from "../generated/spec.json";
 import { refreshFor } from "../lib/tool-specs";
+import { extractProgram } from "../lib/program";
 import { COMP, TEAMS } from "./teams";
 import { TOOL_NAMES } from "./tools";
 
@@ -22,18 +23,14 @@ export interface Guarded {
   fatal: boolean;
 }
 
-/** The program text out of a model reply: fenced block if any, else the whole text. */
-export function extractProgram(raw: string): string {
-  const fence = raw.match(/```[a-z-]*\s*\n?([\s\S]*?)(```|$)/);
-  return (fence && /=/.test(fence[1]) ? fence[1] : raw).trim();
-}
+export { extractProgram };
 
 /** Top-level statements with their source text, using lang-core's own statement boundaries. */
 export function statements(program: string): { id: string; text: string }[] {
   return split(tokenize(program)).map((s) => ({ id: s.id, text: program.slice(s.start ?? 0, s.end ?? program.length).trim() }));
 }
 
-const WHEN = new Set(["today", "live", "upcoming", "recent", "matchday"]);
+const WHEN = new Set(["today", "live", "weekend", "upcoming", "recent", "matchday"]);
 const TEAM_KEYS = new Set(["team", "teamA", "teamB"]);
 
 function literal(node: ASTNode | undefined, state: Record<string, unknown>): unknown {
@@ -44,16 +41,61 @@ function literal(node: ASTNode | undefined, state: Record<string, unknown>): unk
   return undefined; // a reference to another value: checked by the tool at run time
 }
 
+/**
+ * Blocks the model wrote but never placed: a bare `FollowUps([...])` line (no name, so the parser skips it)
+ * or a named component nothing references. Both are given a name if needed and appended to root's list.
+ */
+export function adoptStrays(source: string): string {
+  // Bare lines: text at top level that lang-core's statement splitter doesn't cover.
+  const covered = split(tokenize(source)).map((st) => [st.start ?? 0, st.end ?? source.length]);
+  let n = 0;
+  let offset = 0;
+  let program = source
+    .split("\n")
+    .map((l) => {
+      const at = offset;
+      offset += l.length + 1;
+      const inside = covered.some(([a, b]) => at >= a && at < b);
+      return !inside && /^[A-Z][A-Za-z]*\(.*\)\s*$/.test(l.trim()) ? `extra${++n} = ${l.trim()}` : l;
+    })
+    .join("\n");
+  const stmts = statements(program);
+  const orphans = parser.parse(program).meta.orphaned.filter((id) => {
+    const st = stmts.find((s) => s.id === id);
+    const used = new RegExp(`\\b${id}\\b`);
+    return st && /^\w+\s*=\s*[A-Z]\w*\(/.test(st.text) && !stmts.some((o) => o.id !== id && used.test(o.text.replace(/^\w+\s*=/, "")));
+  });
+  if (!orphans.length) return program;
+  const root = stmts.find((s) => s.id === "root");
+  if (!root || !/\]\s*\)\s*$/.test(root.text)) return program;
+  const fixed = root.text.replace(/\s*\]\s*\)\s*$/, (end) => `${/\[\s*$/.test(root.text.replace(end, "")) ? "" : ", "}${orphans.join(", ")}])`);
+  program = stmts.map((s) => (s.id === "root" ? fixed : s.text)).join("\n");
+  return program;
+}
+
+const DATEISH = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b\d{1,2}(st|nd|rd|th)\b|\b20\d\d\b|\b\d{1,2}[/.]\d{1,2}\b/i;
+
+/** A literal subtitle with a date in it was typed by the model, and may be wrong: drop it. */
+export function dropTypedDates(program: string): string {
+  return program.replace(/^(\s*root\s*=\s*Screen\(\s*"(?:[^"\\]|\\.)*"\s*,\s*)("(?:[^"\\]|\\.)*")/m, (all, head, sub) => (DATEISH.test(sub) ? `${head}null` : all));
+}
+
 export function guard(raw: string, opts: { final?: boolean } = {}): Guarded {
   const final = opts.final ?? true;
-  const source = extractProgram(raw);
+  const source = final ? dropTypedDates(adoptStrays(extractProgram(raw))) : extractProgram(raw);
   const problems: Problem[] = [];
   const res = parser.parse(source);
 
   for (const e of res.meta.errors) {
     if (e.severity === "warning") continue;
     if (!final && (e.code === "missing-required" || e.code === "null-required")) continue;
-    problems.push({ statement: e.statementId, message: e.message, fatal: e.code === "unknown-component" });
+    const inline = e.code === "inline-reserved";
+    problems.push({
+      statement: e.statementId,
+      message: e.message,
+      hint: inline ? "Give every Query its own statement (name = Query(...)) and pass the name." : undefined,
+      fatal: e.code === "unknown-component" || inline,
+    });
   }
   if (final && !/^\s*root\s*=\s*Screen\(/m.test(source)) problems.push({ message: "There is no `root = Screen(...)` statement.", hint: "Start with root = Screen(title, subtitle, [blocks]).", fatal: true });
   if (final && res.meta.unresolved.length)
@@ -77,7 +119,7 @@ export function guard(raw: string, opts: { final?: boolean } = {}): Guarded {
         problems.push({ statement: q.statementId, message: `competition: "${v}" is not a competition code.`, hint: `Codes: ${[...COMP.keys()].join(", ")}.`, fatal: true });
       if (key === "when") {
         when = v;
-        if (typeof v === "string" && !WHEN.has(v)) problems.push({ statement: q.statementId, message: `when: "${v}" is not valid.`, hint: "when is today, live, upcoming, recent or matchday.", fatal: true });
+        if (typeof v === "string" && !WHEN.has(v)) problems.push({ statement: q.statementId, message: `when: "${v}" is not valid.`, hint: "when is today, live, weekend, upcoming, recent or matchday.", fatal: true });
       }
     }
     const secs = refreshFor(tool, when);
