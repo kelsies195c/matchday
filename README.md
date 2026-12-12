@@ -12,7 +12,13 @@ fetches that data from our own API. Every number on screen comes from football-d
 
 Built for the Burn The Chat buildathon (OpenUI by Thesys), Application track.
 
-![Bayern v Dortmund on a phone, dark mode](docs/shots/dark-compare-390-done.png)
+![Home: question cards and today's matches, live](docs/shots/home-1440.png)
+
+<p>
+<img src="docs/shots/replay-5-today-390-done.png" alt="Today's matches on a phone, grouped by competition" width="260">
+<img src="docs/shots/replay-1-arsenal-390-done.png" alt="Arsenal lately on a phone" width="260">
+<img src="docs/shots/dark-compare-390-done.png" alt="Bayern v Dortmund on a phone, dark mode" width="260">
+</p>
 
 ## Try it in 30 seconds
 
@@ -25,7 +31,9 @@ scripts/start-local.sh dev          # http://127.0.0.1:3100
 the repo. Without a model it still runs: the five preset questions replay recorded answers whose Queries hit
 the live API, so the scores are today's.
 
-1. Tap **Today's matches**. Live games carry a yellow marker and update every 60 s.
+1. The home page already shows today's matches, live first. That block is a fixed OpenUI program, no model.
+   Tap **Today's matches** for the full scoreboard, grouped by competition. Live games carry a yellow marker and
+   update every 60 s.
 2. Tap **Pin**, reload the page: the screen is back with fresh data and no model call.
 3. Type "add their top scorer" in **Change this screen**. The model edits the program, it doesn't rewrite it.
 
@@ -53,7 +61,9 @@ meetings = FixtureList(h.rows, "none", "Past meetings")
   `Versus`, `StatBar`, `H2HRecord`, `Metric`, `Table`/`Col`, `Picker`, `Stepper`, `FollowUps`. There is no
   "comparison component"; the model composes one from parts.
 - Filters are `$state`: `Picker("League", leagues, $league)` with `Query("standings", {competition: $league})`
-  re-runs the query when you pick another league. No model call.
+  re-runs the query when you tap another league chip. No model call.
+- The guard puts the root first so the screen streams top-down, moves filters to the top and follow-up
+  questions to the end, whatever order the model wrote them in.
 - Pinning saves the program text in localStorage. Reopening it runs the Queries again.
 
 ## Architecture
@@ -97,7 +107,7 @@ Free-tier scores arrive 5 to 7 minutes after the goal (median 6, measured agains
 ## Checks
 
 ```bash
-npm test                             # 65 vitest tests, no network (fixtures recorded once)
+npm test                             # 68 vitest tests, no network (fixtures recorded once)
 npm run typecheck
 node scripts/e2e.mjs                 # headless browser: pin/reload, picker, edit, live refresh
 node scripts/shoot.mjs <name> "<question>" [--preset] [--widths 1440,390] [--theme dark]

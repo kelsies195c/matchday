@@ -194,7 +194,7 @@ export function ScoreCardView({ match, big = true, inGroup = false }: { match: u
   const started = m.hs != null;
   const live = m.status === "live" || m.status === "ht";
   const side = (t: TeamRef, goals: number | null, won: boolean) => (
-    <div className={`score__team${won ? " is-won" : ""}`} style={{ "--tc": t.color ?? "var(--ink)" } as CSSProperties}>
+    <div className={`score__team score__team--${t === m.home ? "home" : "away"}${won ? " is-won" : ""}`} style={{ "--tc": t.color ?? "var(--ink)" } as CSSProperties}>
       <Crest team={t} size={big ? 44 : 28} />
       <span className="score__name">{t.name}</span>
       <span className="score__goals num">{started ? goals : ""}</span>
@@ -207,6 +207,7 @@ export function ScoreCardView({ match, big = true, inGroup = false }: { match: u
         <StatusBadge m={m} />
       </div>
       {side(m.home, m.hs, m.winner === "home")}
+      {big ? <div className="score__mid num">{started ? `${m.hs}–${m.as}` : m.status === "off" ? "P–P" : kickoff(m.utcDate)}</div> : null}
       {side(m.away, m.as, m.winner === "away")}
       {!started ? <div className="score__when">{dayLabel(m.utcDate)}</div> : null}
     </div>
