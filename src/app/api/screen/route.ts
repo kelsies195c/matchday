@@ -32,6 +32,18 @@ const complete: Complete = async function* (messages, signal) {
 
 let calls = 0;
 
+// ponytail: in-memory per-IP limit (per server instance); a shared store if one instance isn't enough.
+const PER_IP_HOUR = Number(process.env.MATCHDAY_LIMIT_PER_IP_HOUR) || 40;
+const hits = new Map<string, number[]>();
+function overLimit(ip: string, now = Date.now()) {
+  const recent = (hits.get(ip) ?? []).filter((t) => t > now - 3600_000);
+  if (recent.length >= PER_IP_HOUR) return true;
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.delete(hits.keys().next().value!);
+  return false;
+}
+
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
   try {
@@ -56,6 +68,8 @@ export async function POST(req: Request) {
     gen = (async function* () {
       yield finalLine({ program: guard(fallbackProgram(question)).program.replace("That question didn't turn into a screen", "The live model is off in this demo; try a preset question"), source: "fallback", problems: ["no model configured"] });
     })();
+  } else if (overLimit(req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local")) {
+    return Response.json({ error: "That's a lot of questions for one hour. The preset questions still work, and pinned screens keep updating." }, { status: 429 });
   } else {
     const n = ++calls;
     console.log(`[matchday] model call #${n}${current ? " (edit)" : ""}: ${question.slice(0, 80)}`);

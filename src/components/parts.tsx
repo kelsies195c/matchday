@@ -212,13 +212,13 @@ export function ScoreCardView({ match, big = true }: { match: unknown; big?: boo
 /** Live first, then still to come, then finished: what a fan looks for on a busy day. */
 const ORDER: Record<string, number> = { live: 0, ht: 0, upcoming: 1, ft: 2, off: 3 };
 
-export function ScoreCardsView({ matches, empty }: { matches: unknown; empty?: string }) {
+export function ScoreCardsView({ matches, empty, loading }: { matches: unknown; empty?: string; loading?: boolean }) {
   const list = arr<MatchRow>(matches)
     .filter(isMatch)
     .map((m, i) => [m, i] as const)
     .sort((a, b) => (ORDER[a[0].status] ?? 1) - (ORDER[b[0].status] ?? 1) || a[1] - b[1])
     .map(([m]) => m);
-  if (!list.length) return <Empty>{empty ?? "No matches."}</Empty>;
+  if (!list.length) return loading ? <div className="scores scores--loading" aria-hidden /> : <Empty>{empty ?? "No matches."}</Empty>;
   return (
     <div className="scores">
       {list.map((m) => (
@@ -228,10 +228,10 @@ export function ScoreCardsView({ matches, empty }: { matches: unknown; empty?: s
   );
 }
 
-export function FixtureListView({ matches, groupBy = "day", empty }: { matches: unknown; groupBy?: string; empty?: string }) {
+export function FixtureListView({ matches, groupBy = "day", empty, loading }: { matches: unknown; groupBy?: string; empty?: string; loading?: boolean }) {
   useTick();
   const list = arr<MatchRow>(matches).filter(isMatch);
-  if (!list.length) return <Empty>{empty ?? "No fixtures in this window."}</Empty>;
+  if (!list.length) return loading ? <div className="table table--loading" aria-hidden /> : <Empty>{empty ?? "No fixtures in this window."}</Empty>;
   const groups = new Map<string, MatchRow[]>();
   for (const m of list) {
     const k = groupBy === "competition" ? m.compName : groupBy === "matchday" ? `Matchday ${m.matchday ?? ""}` : groupBy === "none" ? "" : dayLabel(m.utcDate);

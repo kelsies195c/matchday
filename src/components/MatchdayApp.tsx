@@ -30,6 +30,7 @@ interface ScreenState {
 
 const ago = (ms: number) => {
   const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (s < 10) return "just now";
   if (s < 60) return `${s} s ago`;
   const m = Math.round(s / 60);
   return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
@@ -64,11 +65,18 @@ function LiveScreen({ program, streaming, onAsk }: { program: string; streaming?
           library={library}
           isStreaming={false}
           toolProvider={tools}
+          publishObservability={false}
           onError={(errs) => {
             if (!streaming && errs.length) console.warn("[matchday] screen errors:", errs.map((e) => `${e.code} ${e.statementId ?? ""}: ${e.message}`).join(" | "));
           }}
         >
           <Renderer.Content style={{ opacity: 1 }} />
+          <Renderer.QueryError>
+            <div className="error" role="alert">
+              <p>Live data didn&rsquo;t load for part of this screen. It retries by itself; you can also retry now.</p>
+              <Renderer.Retry>Retry</Renderer.Retry>
+            </div>
+          </Renderer.QueryError>
         </Renderer>
         {program && !streaming ? <FreshnessLine f={fresh} /> : null}
       </div>

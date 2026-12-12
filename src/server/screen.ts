@@ -1,8 +1,7 @@
 // One screen request: stream the model's program to the browser, check it, repair once, fall back.
 // Also replays recorded streams with their original timing (their Queries still hit live data).
 
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { REPLAYS } from "../../replays";
 import { mergeStatements } from "@openuidev/lang-core";
 import { CONTROL, extractProgram } from "../lib/program";
 import { fallbackProgram, guard, repairMessage } from "./guard";
@@ -74,20 +73,8 @@ export interface Replay {
   program: string;
 }
 
-const REPLAY_DIR = join(process.cwd(), "replays");
-let replays: Replay[] | null = null;
 export function loadReplays(): Replay[] {
-  if (!replays || process.env.NODE_ENV !== "production") {
-    try {
-      replays = readdirSync(REPLAY_DIR)
-        .filter((f) => f.endsWith(".json"))
-        .sort()
-        .map((f) => JSON.parse(readFileSync(join(REPLAY_DIR, f), "utf8")) as Replay);
-    } catch {
-      replays = [];
-    }
-  }
-  return replays;
+  return REPLAYS as Replay[];
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

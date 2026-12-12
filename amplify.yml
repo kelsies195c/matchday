@@ -1,0 +1,29 @@
+# AWS Amplify Hosting (Next.js SSR, Node 22). Environment variables to add in the Amplify console
+# (names only here; values never go in the repo):
+#   FOOTBALL_DATA_API_KEY   football-data.org v4 key (free tier)            required
+#   OPENUI_LLM_API_BASE     OpenAI-compatible endpoint, e.g. https://.../v1  optional
+#   OPENUI_LLM_API_KEY      key for that endpoint                            optional
+#   OPENUI_LLM_MODEL        model name                                       optional
+#   FOOTBALL_DATA_PER_MINUTE  calls per minute this server may make (default 9)  optional
+# Without the OPENUI_LLM_* variables the app still works: the preset questions replay recorded answers
+# over live data, and typed questions get a live fallback screen.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 22 && nvm use 22
+        - npm ci --no-audit --no-fund
+    build:
+      commands:
+        # Amplify passes env vars to the build only; copy the server ones into .env.production for the SSR runtime.
+        - env | grep -E '^(FOOTBALL_DATA_|OPENUI_LLM_)' >> .env.production || true
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*

@@ -30,6 +30,8 @@ interface Options {
   /** requests allowed per window */
   limit?: number;
   windowMs?: number;
+  /** calls of each window that pre-warming may use; the rest is kept for fans' requests */
+  warmShare?: number;
   /** how long a request with a stale copy waits for a fresh one before the stale copy is served */
   staleAfterMs?: number;
   maxEntries?: number;
@@ -51,6 +53,7 @@ export function createUpstream(opts: Options) {
   const windowMs = opts.windowMs ?? 60_000;
   const staleAfterMs = opts.staleAfterMs ?? 2500;
   const maxEntries = opts.maxEntries ?? 500;
+  const warmLimit = Math.max(1, Math.floor(limit * (opts.warmShare ?? 0.5)));
 
   const cache = new Map<string, { data: unknown; fetchedAt: number }>();
   const inflight = new Map<string, Promise<Fetched>>();
@@ -66,7 +69,11 @@ export function createUpstream(opts: Options) {
     while (queue.length) {
       const t = now();
       while (stamps.length && stamps[0] <= t - windowMs) stamps.shift();
-      const wait = Math.max(blockedUntil - t, stamps.length >= limit ? stamps[0] + windowMs - t : 0);
+      // User requests always sit ahead of warm ones, so a warm job at the head means no fan is waiting;
+      // it still may only use part of the window, so a fan arriving next finds calls left.
+      const cap = queue[0].pri === "warm" ? warmLimit : limit;
+      const full = stamps.length >= cap ? stamps[stamps.length - cap] + windowMs - t : 0;
+      const wait = Math.max(blockedUntil - t, full);
       if (wait > 0) {
         if (!timer)
           timer = setTimeout(() => {

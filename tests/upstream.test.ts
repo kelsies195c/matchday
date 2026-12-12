@@ -86,3 +86,26 @@ describe("upstream rate limit", () => {
     expect(order).toEqual(["/w1", "/u", "/w2", "/w3"]);
   });
 });
+
+describe("pre-warming leaves room for fans", () => {
+  it("a cold start full of warm jobs still serves a fan's request at once", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-19T15:00:00Z") });
+    const order: string[] = [];
+    const up = createUpstream({
+      token: "t",
+      limit: 9,
+      fetchImpl: (async (url: string) => {
+        order.push(url.split("/v4")[1]);
+        return ok({});
+      }) as unknown as typeof fetch,
+    });
+    const warm = Array.from({ length: 14 }, (_, i) => up.get(`/w${i}`, TTL.season, "warm"));
+    expect(order).toHaveLength(4); // half of the window
+    const fan = await Promise.all(["/a", "/b", "/c", "/d", "/e"].map((p) => up.get(p, TTL.season)));
+    expect(fan).toHaveLength(5);
+    expect(order).toHaveLength(9);
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    await Promise.all(warm);
+    vi.useRealTimers();
+  });
+});

@@ -29,7 +29,8 @@ export function warm(now = Date.now()) {
   g.__matchdayWarm = now;
   const up = upstream();
   const paths: [string, number][] = [[LIVE_PATH, TTL.live], [todayPath(now), TTL.live]];
-  for (const c of WARM) paths.push([standingsPath(c), TTL.standings], [seasonPath(c), TTL.season]);
+  for (const c of WARM) paths.push([standingsPath(c), TTL.standings]);
+  for (const c of WARM) paths.push([seasonPath(c), TTL.season]);
   paths.push([scorersPath("PL"), TTL.scorers]);
   for (const [p, ttl] of paths) up.get(p, ttl, "warm").catch(() => {});
 }

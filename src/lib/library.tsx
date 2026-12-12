@@ -1,7 +1,7 @@
 // Matchday's OpenUI component library: small, generic sports parts the model composes into a screen.
 // `npm run spec` turns this file into src/generated/spec.json, which the server uses for the prompt and the guard.
 
-import { createLibrary, defineComponent, reactive } from "@openuidev/react-lang";
+import { createLibrary, defineComponent, reactive, useIsQueryLoading } from "@openuidev/react-lang";
 import { z } from "zod/v4";
 import {
   FixtureListView,
@@ -80,14 +80,18 @@ const ScoreCards = defineComponent({
   name: "ScoreCards",
   description: "A grid of compact score cards, best for live and today's matches. matches = a matches result's rows.",
   props: z.object({ matches: data, empty: z.string().optional() }),
-  component: ({ props }) => <ScoreCardsView matches={props.matches} empty={props.empty} />,
+  component: function ScoreCardsPart({ props }) {
+    return <ScoreCardsView matches={props.matches} empty={props.empty} loading={useIsQueryLoading()} />;
+  },
 });
 
 const FixtureList = defineComponent({
   name: "FixtureList",
   description: "Compact list of matches, one line each, grouped by day (default), competition, matchday or none. Kick-off times are shown in the reader's timezone.",
   props: z.object({ matches: data, groupBy: z.enum(["day", "competition", "matchday", "none"]).optional(), empty: z.string().optional() }),
-  component: ({ props }) => <FixtureListView matches={props.matches} groupBy={props.groupBy} empty={props.empty} />,
+  component: function FixtureListPart({ props }) {
+    return <FixtureListView matches={props.matches} groupBy={props.groupBy} empty={props.empty} loading={useIsQueryLoading()} />;
+  },
 });
 
 const TableSlice = defineComponent({

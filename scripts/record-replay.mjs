@@ -1,6 +1,6 @@
 // Records a live model answer for replay mode: chunk timings + the checked final program.
 // Usage: node scripts/record-replay.mjs <slug> "<question>" [--base http://127.0.0.1:3100]
-// Keeps only clean first-attempt answers that end with FollowUps (tries up to 3 times).
+// After a new slug, add it to replays/index.ts. Keeps only clean first-attempt answers that end with FollowUps (tries up to 3 times).
 import { writeFileSync } from "node:fs";
 const [slug, question] = process.argv.slice(2);
 const base = process.argv.includes("--base") ? process.argv[process.argv.indexOf("--base") + 1] : "http://127.0.0.1:3100";
