@@ -136,6 +136,7 @@ export function MatchdayApp() {
   const [screen, setScreen] = useState<ScreenState | null>(null);
   const [draft, setDraft] = useState("");
   const [edit, setEdit] = useState("");
+  const [showProgram, setShowProgram] = useState(false);
   const abort = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -283,11 +284,20 @@ export function MatchdayApp() {
               <span className="view__q" title={screen.question}>
                 {screen.question}
               </span>
+              <button type="button" className={`ghost${showProgram ? " is-on" : ""}`} onClick={() => setShowProgram((v) => !v)} aria-expanded={showProgram} disabled={!screen.program}>
+                Program
+              </button>
               <button type="button" className={`pinbtn${pinned ? " is-pinned" : ""}`} onClick={togglePin} disabled={screen.streaming || !screen.program}>
                 <Icon d={PIN} />
                 {pinned ? (pinned.program === screen.program ? "Pinned" : "Update pin") : "Pin"}
               </button>
             </div>
+            {showProgram && screen.program ? (
+              <figure className="program">
+                <figcaption>The OpenUI Lang program the model wrote for this screen. The data comes from the Queries, not from the model.</figcaption>
+                <pre>{screen.program}</pre>
+              </figure>
+            ) : null}
             {screen.status ? (
               <p className={`status${screen.streaming ? " is-busy" : ""}${screen.source === "fallback" ? " status--warn" : ""}`} role="status">
                 {screen.status}

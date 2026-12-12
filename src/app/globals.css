@@ -295,6 +295,30 @@ a {
   background: var(--ink);
   color: var(--paper);
 }
+.ghost.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.program {
+  margin: 0 0 1rem;
+  background: #0f1c16;
+  color: #d8e6dd;
+  border-left: 4px solid var(--live);
+  padding: 0.75rem 1rem;
+  max-height: 22rem;
+  overflow: auto;
+}
+.program figcaption {
+  font-size: 0.82rem;
+  color: #9fb3a8;
+  margin-bottom: 0.5rem;
+}
+.program pre {
+  margin: 0;
+  font: 0.82rem/1.5 ui-monospace, "JetBrains Mono", Menlo, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
 .status {
   margin: 0 0 0.75rem;
   font-size: 0.9rem;
@@ -752,12 +776,28 @@ a {
   font-weight: 800;
 }
 .score__goals {
+  border-radius: 3px;
   font-family: var(--display);
   font-weight: 800;
   font-size: 1.7rem;
   line-height: 1.05;
   min-width: 1.2ch;
   text-align: right;
+}
+.score__goals.is-new {
+  animation: goal 4s ease-out;
+}
+@keyframes goal {
+  0%,
+  45% {
+    background: var(--live);
+    color: var(--live-ink);
+    box-shadow: 0 0 0 0.25rem var(--live);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 0.25rem transparent;
+  }
 }
 .score__when {
   font-size: 0.82rem;

@@ -1,7 +1,7 @@
 // The small sports parts every screen is composed from. Pure views: they draw whatever rows a Query gives
 // them, and the empty defaults the model writes while the data loads.
 
-import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 export interface TeamRef {
   id: number;
@@ -187,6 +187,22 @@ export function FormStripView({ items, label: given }: { items: unknown; label?:
 }
 
 // ---------- matches ----------
+/** A team's goals; a change after the first render (a goal landing on a refresh) flashes once. */
+function Goals({ value }: { value: number | null }) {
+  const prev = useRef(value);
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => {
+    if (prev.current === value) return;
+    const scored = prev.current != null || value != null;
+    prev.current = value;
+    if (!scored) return;
+    setFresh(true);
+    const t = setTimeout(() => setFresh(false), 4000);
+    return () => clearTimeout(t);
+  }, [value]);
+  return <span className={`score__goals num${fresh ? " is-new" : ""}`}>{value ?? ""}</span>;
+}
+
 export function ScoreCardView({ match, big = true, inGroup = false }: { match: unknown; big?: boolean; inGroup?: boolean }) {
   useTick();
   if (!isMatch(match)) return big ? <div className="score score--loading" /> : null;
@@ -197,7 +213,7 @@ export function ScoreCardView({ match, big = true, inGroup = false }: { match: u
     <div className={`score__team score__team--${t === m.home ? "home" : "away"}${won ? " is-won" : ""}`} style={{ "--tc": t.color ?? "var(--ink)" } as CSSProperties}>
       <Crest team={t} size={big ? 44 : 28} />
       <span className="score__name">{t.name}</span>
-      <span className="score__goals num">{started ? goals : ""}</span>
+      <Goals value={started ? goals : null} />
     </div>
   );
   return (
