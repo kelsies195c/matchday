@@ -1,0 +1,585 @@
+{
+  "root": "Screen",
+  "components": {
+    "Screen": {
+      "signature": "Screen(title: any, subtitle?: any, children: any[])",
+      "description": "The whole screen: a headline (2-5 words), a one-line subtitle, then its blocks."
+    },
+    "Section": {
+      "signature": "Section(title?: string, children: any[], wide?: boolean)",
+      "description": "A titled block of the screen. Sections sit in two columns on wide screens; wide=true spans both."
+    },
+    "Row": {
+      "signature": "Row(children: any[])",
+      "description": "Small parts side by side (Metrics, Tags, Pickers). Wraps on phones."
+    },
+    "TeamHeader": {
+      "signature": "TeamHeader(team: any)",
+      "description": "A club's masthead: crest, colours, coach, ground, league position. Pass the whole team result."
+    },
+    "FormStrip": {
+      "signature": "FormStrip(items: any, label?: string)",
+      "description": "Last results as W/D/L chips with opponent and score, oldest to latest. items = team.form (matches) or a standings row's form."
+    },
+    "ScoreCard": {
+      "signature": "ScoreCard(match: any)",
+      "description": "One match, large: crests, score or kick-off time in the reader's timezone, live badge. match = one match, e.g. t.next or t.last."
+    },
+    "ScoreCards": {
+      "signature": "ScoreCards(matches: any, empty?: string)",
+      "description": "A grid of compact score cards, best for live and today's matches. matches = a matches result's rows."
+    },
+    "FixtureList": {
+      "signature": "FixtureList(matches: any, groupBy?: \"day\" | \"competition\" | \"matchday\" | \"none\", empty?: string)",
+      "description": "Compact list of matches, one line each, grouped by day (default), competition, matchday or none. Kick-off times are shown in the reader's timezone."
+    },
+    "TableSlice": {
+      "signature": "TableSlice(standings: any, columns?: \"compact\" | \"full\" | \"gaps\" | \"race\", highlight?: any)",
+      "description": "League table rows with zone colours and a legend. standings = the whole standings result. columns: compact (P GD form Pts), full (adds W D L GF GA), gaps (points to the safety line and matches left: relegation), race (points behind the leader: title race). highlight = team id(s) to mark."
+    },
+    "Versus": {
+      "signature": "Versus(teamA: any, teamB: any, children: any[])",
+      "description": "Two clubs side by side (crests, names, colours) above a list of StatBars or other parts. teamA/teamB = team results or TeamRefs."
+    },
+    "StatBar": {
+      "signature": "StatBar(label: string, left: any, right: any, lowerIsBetter?: boolean)",
+      "description": "Two numbers face to face with a split bar, coloured by the teams of the enclosing Versus. left/right are Query fields. lowerIsBetter for goals conceded."
+    },
+    "H2HRecord": {
+      "signature": "H2HRecord(h2h: any)",
+      "description": "Head-to-head record: wins, draws, wins as a split bar with goals. Pass the whole head2head result."
+    },
+    "Metric": {
+      "signature": "Metric(label: string, value: any, hint?: any)",
+      "description": "One big number with a label; value is a Query field, e.g. Metric(\"Points\", t.points)."
+    },
+    "Tag": {
+      "signature": "Tag(text: any, tone?: \"plain\" | \"live\" | \"good\" | \"bad\")",
+      "description": "A small label, e.g. Tag(t.competition.name). tone live|good|bad|plain."
+    },
+    "Table": {
+      "signature": "Table(columns: Col[])",
+      "description": "A plain table from columns, for lists that have no dedicated part (top scorers...)."
+    },
+    "Col": {
+      "signature": "Col(label: string, values: any, kind?: \"text\" | \"number\" | \"team\" | \"date\")",
+      "description": "A Table column: label and a plucked list, e.g. Col(\"Goals\", s.rows.goals, \"number\"). kind team draws crest + name."
+    },
+    "Text": {
+      "signature": "Text(content: any, tone?: \"body\" | \"muted\" | \"lead\")",
+      "description": "One short sentence. Never a number you typed."
+    },
+    "Note": {
+      "signature": "Note(title: string, body?: any)",
+      "description": "A highlighted aside: what the data can't show, or a tip."
+    },
+    "Picker": {
+      "signature": "Picker(label: string, items: any, value: $binding<any>)",
+      "description": "A select bound to a $variable, so Queries that read it re-run with no model call. items = rows with value/label (teams or competitions tool), value = $variable."
+    },
+    "Stepper": {
+      "signature": "Stepper(label: string, value: $binding<any>, min?: number, max?: number, start?: any)",
+      "description": "‹ Matchday 16 › buttons bound to a numeric $variable. start = the number shown while the $variable is null (e.g. r.matchday from the matches result)."
+    },
+    "FollowUps": {
+      "signature": "FollowUps(items: string[])",
+      "description": "2-3 short follow-up questions the fan can tap; each opens a new screen."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Layout",
+      "components": [
+        "Screen",
+        "Section",
+        "Row"
+      ]
+    },
+    {
+      "name": "Football",
+      "components": [
+        "TeamHeader",
+        "FormStrip",
+        "ScoreCard",
+        "ScoreCards",
+        "FixtureList",
+        "TableSlice",
+        "Versus",
+        "StatBar",
+        "H2HRecord"
+      ]
+    },
+    {
+      "name": "Generic",
+      "components": [
+        "Metric",
+        "Tag",
+        "Table",
+        "Col",
+        "Text",
+        "Note"
+      ]
+    },
+    {
+      "name": "Filters and follow-ups",
+      "components": [
+        "Picker",
+        "Stepper",
+        "FollowUps"
+      ]
+    }
+  ],
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Screen": {
+        "$ref": "#/$defs/Screen"
+      },
+      "Section": {
+        "$ref": "#/$defs/Section"
+      },
+      "Row": {
+        "$ref": "#/$defs/Row"
+      },
+      "TeamHeader": {
+        "$ref": "#/$defs/TeamHeader"
+      },
+      "FormStrip": {
+        "$ref": "#/$defs/FormStrip"
+      },
+      "ScoreCard": {
+        "$ref": "#/$defs/ScoreCard"
+      },
+      "ScoreCards": {
+        "$ref": "#/$defs/ScoreCards"
+      },
+      "FixtureList": {
+        "$ref": "#/$defs/FixtureList"
+      },
+      "TableSlice": {
+        "$ref": "#/$defs/TableSlice"
+      },
+      "Versus": {
+        "$ref": "#/$defs/Versus"
+      },
+      "StatBar": {
+        "$ref": "#/$defs/StatBar"
+      },
+      "H2HRecord": {
+        "$ref": "#/$defs/H2HRecord"
+      },
+      "Metric": {
+        "$ref": "#/$defs/Metric"
+      },
+      "Tag": {
+        "$ref": "#/$defs/Tag"
+      },
+      "Table": {
+        "$ref": "#/$defs/Table"
+      },
+      "Col": {
+        "$ref": "#/$defs/Col"
+      },
+      "Text": {
+        "$ref": "#/$defs/Text"
+      },
+      "Note": {
+        "$ref": "#/$defs/Note"
+      },
+      "Picker": {
+        "$ref": "#/$defs/Picker"
+      },
+      "Stepper": {
+        "$ref": "#/$defs/Stepper"
+      },
+      "FollowUps": {
+        "$ref": "#/$defs/FollowUps"
+      }
+    },
+    "required": [
+      "Screen",
+      "Section",
+      "Row",
+      "TeamHeader",
+      "FormStrip",
+      "ScoreCard",
+      "ScoreCards",
+      "FixtureList",
+      "TableSlice",
+      "Versus",
+      "StatBar",
+      "H2HRecord",
+      "Metric",
+      "Tag",
+      "Table",
+      "Col",
+      "Text",
+      "Note",
+      "Picker",
+      "Stepper",
+      "FollowUps"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Screen": {
+        "type": "object",
+        "properties": {
+          "title": {},
+          "subtitle": {},
+          "children": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "title",
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "The whole screen: a headline (2-5 words), a one-line subtitle, then its blocks."
+      },
+      "Section": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {}
+          },
+          "wide": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "A titled block of the screen. Sections sit in two columns on wide screens; wide=true spans both."
+      },
+      "Row": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Small parts side by side (Metrics, Tags, Pickers). Wraps on phones."
+      },
+      "TeamHeader": {
+        "type": "object",
+        "properties": {
+          "team": {}
+        },
+        "required": [
+          "team"
+        ],
+        "additionalProperties": false,
+        "description": "A club's masthead: crest, colours, coach, ground, league position. Pass the whole team result."
+      },
+      "FormStrip": {
+        "type": "object",
+        "properties": {
+          "items": {},
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Last results as W/D/L chips with opponent and score, oldest to latest. items = team.form (matches) or a standings row's form."
+      },
+      "ScoreCard": {
+        "type": "object",
+        "properties": {
+          "match": {}
+        },
+        "required": [
+          "match"
+        ],
+        "additionalProperties": false,
+        "description": "One match, large: crests, score or kick-off time in the reader's timezone, live badge. match = one match, e.g. t.next or t.last."
+      },
+      "ScoreCards": {
+        "type": "object",
+        "properties": {
+          "matches": {},
+          "empty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "additionalProperties": false,
+        "description": "A grid of compact score cards, best for live and today's matches. matches = a matches result's rows."
+      },
+      "FixtureList": {
+        "type": "object",
+        "properties": {
+          "matches": {},
+          "groupBy": {
+            "type": "string",
+            "enum": [
+              "day",
+              "competition",
+              "matchday",
+              "none"
+            ]
+          },
+          "empty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "additionalProperties": false,
+        "description": "Compact list of matches, one line each, grouped by day (default), competition, matchday or none. Kick-off times are shown in the reader's timezone."
+      },
+      "TableSlice": {
+        "type": "object",
+        "properties": {
+          "standings": {},
+          "columns": {
+            "type": "string",
+            "enum": [
+              "compact",
+              "full",
+              "gaps",
+              "race"
+            ]
+          },
+          "highlight": {}
+        },
+        "required": [
+          "standings"
+        ],
+        "additionalProperties": false,
+        "description": "League table rows with zone colours and a legend. standings = the whole standings result. columns: compact (P GD form Pts), full (adds W D L GF GA), gaps (points to the safety line and matches left: relegation), race (points behind the leader: title race). highlight = team id(s) to mark."
+      },
+      "Versus": {
+        "type": "object",
+        "properties": {
+          "teamA": {},
+          "teamB": {},
+          "children": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "teamA",
+          "teamB",
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Two clubs side by side (crests, names, colours) above a list of StatBars or other parts. teamA/teamB = team results or TeamRefs."
+      },
+      "StatBar": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "left": {},
+          "right": {},
+          "lowerIsBetter": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label",
+          "left",
+          "right"
+        ],
+        "additionalProperties": false,
+        "description": "Two numbers face to face with a split bar, coloured by the teams of the enclosing Versus. left/right are Query fields. lowerIsBetter for goals conceded."
+      },
+      "H2HRecord": {
+        "type": "object",
+        "properties": {
+          "h2h": {}
+        },
+        "required": [
+          "h2h"
+        ],
+        "additionalProperties": false,
+        "description": "Head-to-head record: wins, draws, wins as a split bar with goals. Pass the whole head2head result."
+      },
+      "Metric": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {},
+          "hint": {}
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "One big number with a label; value is a Query field, e.g. Metric(\"Points\", t.points)."
+      },
+      "Tag": {
+        "type": "object",
+        "properties": {
+          "text": {},
+          "tone": {
+            "type": "string",
+            "enum": [
+              "plain",
+              "live",
+              "good",
+              "bad"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "A small label, e.g. Tag(t.competition.name). tone live|good|bad|plain."
+      },
+      "Table": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Col"
+            }
+          }
+        },
+        "required": [
+          "columns"
+        ],
+        "additionalProperties": false,
+        "description": "A plain table from columns, for lists that have no dedicated part (top scorers...)."
+      },
+      "Col": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "values": {},
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "team",
+              "date"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "values"
+        ],
+        "additionalProperties": false,
+        "description": "A Table column: label and a plucked list, e.g. Col(\"Goals\", s.rows.goals, \"number\"). kind team draws crest + name."
+      },
+      "Text": {
+        "type": "object",
+        "properties": {
+          "content": {},
+          "tone": {
+            "type": "string",
+            "enum": [
+              "body",
+              "muted",
+              "lead"
+            ]
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "additionalProperties": false,
+        "description": "One short sentence. Never a number you typed."
+      },
+      "Note": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {}
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "A highlighted aside: what the data can't show, or a tip."
+      },
+      "Picker": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "items": {},
+          "value": {}
+        },
+        "required": [
+          "label",
+          "items",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "A select bound to a $variable, so Queries that read it re-run with no model call. items = rows with value/label (teams or competitions tool), value = $variable."
+      },
+      "Stepper": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {},
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "start": {}
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "‹ Matchday 16 › buttons bound to a numeric $variable. start = the number shown while the $variable is null (e.g. r.matchday from the matches result)."
+      },
+      "FollowUps": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "2-3 short follow-up questions the fan can tap; each opens a new screen."
+      }
+    }
+  }
+}

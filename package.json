@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "spec": "openui generate src/lib/library.tsx --spec --out src/generated/spec.json --no-telemetry",
-    "prompt": "node --experimental-strip-types scripts/write-prompt.ts",
+    "prompt": "npm run spec && vite-node scripts/write-prompt.ts",
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",

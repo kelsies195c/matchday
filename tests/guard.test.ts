@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { fallbackProgram, guard, repairMessage, statements } from "@/server/guard";
+import { buildSystemPrompt } from "@/server/prompt";
+
+const good = `root = Screen("Arsenal lately", t.competition.name, [head, more])
+t = Query("team", {team: 57}, {team: {}, form: []})
+head = Section("Form", [TeamHeader(t), FormStrip(t.form)])
+more = FollowUps(["Arsenal v Bournemouth"])`;
+
+describe("guard", () => {
+  it("accepts a valid program and writes in the refresh interval", () => {
+    const g = guard(good);
+    expect(g.fatal).toBe(false);
+    expect(g.problems).toEqual([]);
+    expect(g.program).toContain(`t = Query("team", {team: 57}, {team: {}, form: []}, 60)`);
+  });
+
+  it("keeps a refresh the model wrote", () => {
+    const g = guard(good.replace("form: []})", "form: []}, 120)"));
+    expect(g.program).toContain("form: []}, 120)");
+  });
+
+  it("strips markdown fences", () => {
+    expect(guard("Here:\n```openui-lang\n" + good + "\n```").fatal).toBe(false);
+  });
+
+  it("flags an invented team id, also through a $variable", () => {
+    expect(guard(good.replace("team: 57", "team: 424242")).fatal).toBe(true);
+    const viaState = good.replace("team: 57", "team: $club") + "\n$club = 99999";
+    const g = guard(viaState);
+    expect(g.fatal).toBe(true);
+    expect(repairMessage(g.problems)).toMatch(/not a team id/);
+  });
+
+  it("flags unknown components, tools and competitions with hints", () => {
+    const g = guard(good.replace("TeamHeader(t)", "Carousel(t)"));
+    expect(g.fatal).toBe(true);
+    expect(guard(good.replace('"team"', '"players"')).problems[0].hint).toMatch(/matches, standings/);
+    expect(guard(good.replace("{team: 57}", '{competition: "MLS"}')).fatal).toBe(true);
+  });
+
+  it("needs root = Screen", () => {
+    expect(guard(`x = Text("hi")`).fatal).toBe(true);
+  });
+
+  it("splits statements on lang-core boundaries (multi-line calls stay whole)", () => {
+    const s = statements(`root = Screen("A", null, [\n  a,\n  b\n])\na = Text("x")`);
+    expect(s.map((x) => x.id)).toEqual(["root", "a"]);
+    expect(s[0].text).toContain("b\n])");
+  });
+
+  it("the fallback screen is itself valid", () => {
+    expect(guard(fallbackProgram("who is the best goalkeeper")).fatal).toBe(false);
+  });
+
+  it("the system prompt is generated from the library and lists real ids", () => {
+    const p = buildSystemPrompt({ today: "Saturday, December 19, 2026" });
+    expect(p).toContain("TableSlice(");
+    expect(p).toContain("57 Arsenal");
+    expect(p).toContain("head2head");
+  });
+});
