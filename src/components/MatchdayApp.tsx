@@ -8,13 +8,19 @@ import { completeStatements, screenTitle } from "@/lib/program";
 import { AskContext } from "./controls";
 
 /** Preset questions: each replays a recorded answer whose Queries still fetch live data. */
-export const PRESETS = [
-  "How is Arsenal doing lately?",
-  "Who plays this weekend in the Premier League?",
-  "Show me the relegation fight in La Liga",
-  "Compare Bayern and Dortmund this season",
-  "Today's matches",
+const PRESET_CARDS: [question: string, gives: string][] = [
+  ["Today's matches", "Every game across Europe, live ones first"],
+  ["How is Arsenal doing lately?", "Form, next match and the numbers that matter"],
+  ["Compare Bayern and Dortmund this season", "Side by side, and every recent meeting"],
+  ["Show me the relegation fight in La Liga", "The bottom of the table and the games they have left"],
+  ["Who plays this weekend in the Premier League?", "The weekend's fixtures, with a switch for other leagues"],
 ];
+export const PRESETS = PRESET_CARDS.map(([q]) => q);
+
+/** The home page's own live block: a fixed OpenUI program, no model involved. */
+const RIGHT_NOW = `root = Screen("Today", null, [list])
+m = Query("matches", {when: "today", limit: 12}, {rows: []}, 60)
+list = FixtureList(m.rows, "competition", "No matches today. Ask about this weekend instead.")`;
 
 interface ScreenState {
   question: string;
@@ -100,12 +106,16 @@ const BACK = "M15 18l-6-6 6-6";
 
 export function MatchdayApp() {
   const [pins, setPins] = useState<Pin[]>([]);
+  const [pinsLoaded, setPinsLoaded] = useState(false);
   const [screen, setScreen] = useState<ScreenState | null>(null);
   const [draft, setDraft] = useState("");
   const [edit, setEdit] = useState("");
   const abort = useRef<AbortController | null>(null);
 
-  useEffect(() => setPins(loadPins()), []);
+  useEffect(() => {
+    setPins(loadPins());
+    setPinsLoaded(true);
+  }, []);
 
   const updatePins = (next: Pin[]) => {
     setPins(next);
@@ -175,12 +185,14 @@ export function MatchdayApp() {
     [run],
   );
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!draft.trim()) return e.currentTarget.querySelector("input")?.focus();
     ask(draft);
   };
-  const onEdit = (e: FormEvent) => {
+  const onEdit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!edit.trim()) return e.currentTarget.querySelector("input")?.focus();
     if (!screen || !edit.trim() || screen.streaming) return;
     const q = edit.trim();
     setEdit("");
@@ -229,10 +241,8 @@ export function MatchdayApp() {
           </nav>
         </div>
         <form className="ask" onSubmit={onSubmit} role="search">
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask about a club, a league or a matchday" aria-label="Ask about football" maxLength={300} enterKeyHint="go" />
-          <button type="submit" disabled={!draft.trim()}>
-            Show
-          </button>
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask about a club or a league" aria-label="Ask about football" maxLength={300} enterKeyHint="go" />
+          <button type="submit">Show</button>
         </form>
       </header>
 
@@ -267,15 +277,18 @@ export function MatchdayApp() {
             {screen.program ? <LiveScreen program={screen.program} streaming={screen.streaming} onAsk={ask} /> : screen.streaming ? <div className="skeleton" aria-hidden /> : null}
             {!screen.streaming && screen.program ? (
               <form className="edit" onSubmit={onEdit}>
-                <input value={edit} onChange={(e) => setEdit(e.target.value)} placeholder="Change this screen, e.g. add their top scorer" aria-label="Change this screen" maxLength={300} />
-                <button type="submit" disabled={!edit.trim()}>
-                  Change
-                </button>
+                <div className="edit__row">
+                  <input value={edit} onChange={(e) => setEdit(e.target.value)} placeholder="Change this screen" aria-label="Change this screen" aria-describedby="edit-hint" maxLength={300} />
+                  <button type="submit">Change</button>
+                </div>
+                <p className="edit__hint" id="edit-hint">
+                  For example: add their top scorer, or show the table instead. The rest of the screen stays as it is.
+                </p>
               </form>
             ) : null}
           </div>
         ) : (
-          <Home pins={pins} onAsk={ask} onOpen={(p) => setScreen({ question: p.question, program: p.program, streaming: false, status: "", pinId: p.id })} onUnpin={(id) => updatePins(pins.filter((p) => p.id !== id))} />
+          pinsLoaded && <Home pins={pins} onAsk={ask} onOpen={(p) => setScreen({ question: p.question, program: p.program, streaming: false, status: "", pinId: p.id })} onUnpin={(id) => updatePins(pins.filter((p) => p.id !== id))} />
         )}
       </main>
 
@@ -288,9 +301,22 @@ export function MatchdayApp() {
 }
 
 function Home({ pins, onAsk, onOpen, onUnpin }: { pins: Pin[]; onAsk: (q: string) => void; onOpen: (p: Pin) => void; onUnpin: (id: string) => void }) {
-  return (
-    <div className="home">
-      {pins.length ? (
+  const cards = (
+    <div className="presets">
+      <h2 className="presets__title">{pins.length ? "Ask something else" : "Try a question"}</h2>
+      <div className="presets__list">
+        {PRESET_CARDS.map(([q, gives]) => (
+          <button type="button" key={q} className="qcard" onClick={() => onAsk(q)}>
+            <span className="qcard__q">{q}</span>
+            <span className="qcard__gives">{gives}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  if (pins.length)
+    return (
+      <div className="home">
         <div className="pins">
           {pins.map((p) => (
             <section className="pin" key={p.id} aria-label={p.title}>
@@ -306,22 +332,22 @@ function Home({ pins, onAsk, onOpen, onUnpin }: { pins: Pin[]; onAsk: (q: string
             </section>
           ))}
         </div>
-      ) : (
-        <div className="intro">
-          <h1 className="intro__title">Your matchday, built from questions.</h1>
-          <p className="intro__lead">Ask about any club, league or round. The answer is a screen made for that question, and its scores, tables and fixtures keep updating by themselves. Pin the screens you want to see here every time.</p>
-        </div>
-      )}
-      <div className="presets">
-        <h2 className="presets__title">{pins.length ? "Ask something else" : "Try one"}</h2>
-        <div className="presets__list">
-          {PRESETS.map((q) => (
-            <button type="button" key={q} onClick={() => onAsk(q)}>
-              {q}
-            </button>
-          ))}
-        </div>
+        {cards}
       </div>
+    );
+  return (
+    <div className="home home--first">
+      <div className="intro">
+        <h1 className="intro__title">Your matchday, built from questions.</h1>
+        <p className="intro__lead">Ask about any club, league or round. You get a screen made for that question, and its scores, tables and fixtures keep updating by themselves. Pin the ones you want here every time.</p>
+      </div>
+      <aside className="rightnow" aria-label="Today's matches">
+        <LiveScreen program={RIGHT_NOW} onAsk={onAsk} />
+        <button type="button" className="rightnow__all" onClick={() => onAsk("Today's matches")}>
+          Open the full scoreboard
+        </button>
+      </aside>
+      {cards}
     </div>
   );
 }

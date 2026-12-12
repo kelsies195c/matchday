@@ -19,6 +19,25 @@ export function PickerView({ label, items, value }: { label: string; items: unkn
   const field = useStateField<string | number | null>("picker", value as never);
   const opts = options(items);
   const current = field.value == null ? "" : String(field.value);
+  // A short list is a row of chips, one tap each; a long one (all 20 clubs) stays a select.
+  if (opts.length > 1 && opts.length <= 14)
+    return (
+      <div className="picker picker--chips">
+        <span className="picker__label" id={`pk-${label}`}>
+          {label}
+        </span>
+        <div className="picker__chips" role="radiogroup" aria-labelledby={`pk-${label}`}>
+          {opts.map((o) => {
+            const on = String(o.value) === current;
+            return (
+              <button type="button" role="radio" aria-checked={on} className={on ? "is-on" : ""} key={String(o.value)} onClick={() => field.setValue(o.value as never)}>
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
   return (
     <label className="picker">
       <span className="picker__label">{label}</span>

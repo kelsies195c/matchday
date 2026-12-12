@@ -277,6 +277,9 @@ export async function matches(args: Record<string, unknown>, ctx: ToolCtx) {
   if (team) raw = raw.filter((m) => involves(m, team));
   raw.sort(byDate);
   if (when === "recent") raw.reverse();
+  // Today: what is on now, then what is still to come, then the results (so a limit keeps the live games).
+  const rank = (m: RawMatch) => ({ live: 0, ht: 0, upcoming: 1, ft: 2 })[STATUS[m.status] as string] ?? 3;
+  if (when === "today") raw.sort((a, b) => rank(a) - rank(b));
   const limit = num(args.limit, team ? 5 : 60, 1, 100);
   const rows = raw.slice(0, limit).map((m) => matchRow(m, team ?? undefined));
   if (!label) {

@@ -26,6 +26,8 @@ try {
     page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && console.log(`console.${m.type()}`, m.text().slice(0, 300)));
     await page.goto(base, { waitUntil: "networkidle" });
     if (!question) {
+      await page.waitForFunction(() => /updated/.test(document.querySelector(".fresh")?.textContent ?? ""), null, { timeout: 60_000 }).catch(() => {});
+      await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15_000 }).catch(() => {});
       await page.screenshot({ path: `${out}${name}-${w}.png`, fullPage: true });
       report[w] = { screenCalls: screenCalls.length };
       await ctx.close();
@@ -48,6 +50,7 @@ try {
     const streamMs = Date.now() - t0;
     // Done when every Query has answered: the freshness line shows "updated ...".
     await page.waitForFunction(() => /updated/.test(document.querySelector(".fresh")?.textContent ?? ""), null, { timeout: 120_000 }).catch(() => console.log("data not loaded in 120 s"));
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${out}${name}-${w}-done.png`, fullPage: true });
     report[w] = {

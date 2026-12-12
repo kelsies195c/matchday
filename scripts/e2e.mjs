@@ -55,10 +55,12 @@ try {
   await done();
   await page.waitForLoadState("networkidle");
   const before = calls.screen;
+  const chip = page.locator('.picker [role="radio"]', { hasText: "La Liga" }).first();
   const select = page.locator(".picker select").first();
-  if (await select.count()) {
+  if ((await chip.count()) || (await select.count())) {
     const toolsBefore = calls.tools.length;
-    await select.selectOption({ label: "La Liga" });
+    if (await chip.count()) await chip.click();
+    else await select.selectOption({ label: "La Liga" });
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(800);
     const fresh = calls.tools.slice(toolsBefore);

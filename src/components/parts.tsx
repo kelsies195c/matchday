@@ -88,12 +88,17 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 // ---------- layout ----------
+const squash = (s?: string) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+/** True when b says nothing a already says ("Matchday 14" under "Bundesliga Matchday 14"). */
+const repeats = (a?: string, b?: string) => !!squash(b) && squash(a).includes(squash(b));
+const SectionTitle = createContext<string | undefined>(undefined);
+
 export function ScreenView({ title, subtitle, children }: { title?: string; subtitle?: string; children: ReactNode }) {
   return (
     <article className="screen">
       <header className="screen__head">
         <h1 className="screen__title">{title || " "}</h1>
-        {subtitle ? <p className="screen__dek">{subtitle}</p> : null}
+        {subtitle && !repeats(title, subtitle) ? <p className="screen__dek">{subtitle}</p> : null}
       </header>
       <div className="screen__body">{children}</div>
     </article>
@@ -104,7 +109,7 @@ export function SectionView({ title, wide, children }: { title?: string; wide?: 
   return (
     <section className={`section${wide ? " section--wide" : ""}`}>
       {title ? <h2 className="section__title">{title}</h2> : null}
-      {children}
+      <SectionTitle.Provider value={title}>{children}</SectionTitle.Provider>
     </section>
   );
 }
@@ -150,8 +155,10 @@ const ordinal = (n: number) => {
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 };
 
-export function FormStripView({ items, label }: { items: unknown; label?: string }) {
+export function FormStripView({ items, label: given }: { items: unknown; label?: string }) {
   const list = arr<unknown>(items);
+  const section = useContext(SectionTitle);
+  const label = repeats(section, given) ? undefined : given;
   return (
     <div className="form">
       {label ? <span className="form__label">{label}</span> : null}
@@ -180,7 +187,7 @@ export function FormStripView({ items, label }: { items: unknown; label?: string
 }
 
 // ---------- matches ----------
-export function ScoreCardView({ match, big = true }: { match: unknown; big?: boolean }) {
+export function ScoreCardView({ match, big = true, inGroup = false }: { match: unknown; big?: boolean; inGroup?: boolean }) {
   useTick();
   if (!isMatch(match)) return big ? <div className="score score--loading" /> : null;
   const m = match;
@@ -196,10 +203,7 @@ export function ScoreCardView({ match, big = true }: { match: unknown; big?: boo
   return (
     <div className={`score${big ? " score--big" : ""}${live ? " is-live" : ""}`} data-match={m.id} data-status={m.status}>
       <div className="score__top">
-        <span className="score__comp">
-          {m.compName}
-          {m.matchday ? `, matchday ${m.matchday}` : ""}
-        </span>
+        <span className="score__comp">{inGroup ? (m.matchday ? `Matchday ${m.matchday}` : "") : `${m.compName}${m.matchday ? `, matchday ${m.matchday}` : ""}`}</span>
         <StatusBadge m={m} />
       </div>
       {side(m.home, m.hs, m.winner === "home")}
@@ -219,6 +223,30 @@ export function ScoreCardsView({ matches, empty, loading }: { matches: unknown; 
     .sort((a, b) => (ORDER[a[0].status] ?? 1) - (ORDER[b[0].status] ?? 1) || a[1] - b[1])
     .map(([m]) => m);
   if (!list.length) return loading ? <div className="scores scores--loading" aria-hidden /> : <Empty>{empty ?? "No matches."}</Empty>;
+  const comps = new Map<string, MatchRow[]>();
+  for (const m of list) comps.set(m.compName, [...(comps.get(m.compName) ?? []), m]);
+  // A busy day reads like a scoreboard: one heading per competition, live competitions first.
+  if (list.length > 6 && comps.size > 1)
+    return (
+      <div className="board">
+        {[...comps].map(([name, ms]) => {
+          const live = ms.filter((m) => m.status === "live" || m.status === "ht").length;
+          return (
+            <div className="board__group" key={name}>
+              <h3 className="board__comp">
+                {name}
+                {live ? <span className="board__live num">{live} live</span> : null}
+              </h3>
+              <div className="scores scores--board">
+                {ms.map((m) => (
+                  <ScoreCardView key={m.id} match={m} big={false} inGroup />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
   return (
     <div className="scores">
       {list.map((m) => (
@@ -260,7 +288,7 @@ export function FixtureListView({ matches, groupBy = "day", empty, loading }: { 
                     <span className={m.winner === "away" ? "is-won" : ""}>{m.away.name}</span>
                   </span>
                   <span className="fx__note">
-                    {live ? <span className="badge badge--live">{m.status === "ht" ? "HT" : "Live"}</span> : m.status === "ft" ? (groupBy === "day" ? "FT" : shortDate(m.utcDate)) : groupBy !== "day" ? shortDate(m.utcDate) : m.result ? <ResultChip r={m.result} /> : ""}
+                    {live ? <span className="badge badge--live">{m.status === "ht" ? "HT" : "Live"}</span> : groupBy === "day" || dayLabel(m.utcDate) === "Today" ? (m.status === "ft" ? m.result ? <ResultChip r={m.result} /> : "FT" : "") : shortDate(m.utcDate)}
                   </span>
                 </li>
               );
