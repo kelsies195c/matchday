@@ -38,7 +38,8 @@ says this plainly ("Free-tier scores arrive about five minutes late").
 - The league Picker re-runs its Query with the new `$state` value, 0 model calls.
 - An open "Today's matches" screen refreshed itself 3 times in 125 s during live matches, 0 model calls.
 - `scripts/live-watch.mjs` keeps that screen open for N minutes and logs each score or status change it shows,
-  with the count of model requests after the screen was written (`docs/live-watch.log`).
+  with the count of model requests after the screen was written (`docs/live-watch.log`). The first 15-minute run
+  (12 Dec, 7 live matches) was stopped by memory pressure on the dev machine before a goal landed.
 
 ## football-data.org free tier: what it does not give
 

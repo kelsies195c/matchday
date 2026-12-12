@@ -383,7 +383,9 @@ a {
     gap: 1.25rem 2rem;
   }
   .screen__body > :not(.section),
-  .screen__body > .section--wide {
+  .screen__body > .section--wide,
+  .screen__body > .section:only-of-type,
+  .screen__body > .section:has(> .scores) {
     grid-column: 1 / -1;
   }
 }
@@ -1073,6 +1075,8 @@ a {
   border: 2px solid var(--ink);
   border-radius: 999px;
   overflow: hidden;
+  justify-self: start;
+  align-self: start;
 }
 .stepper button {
   border: 0;
