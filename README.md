@@ -115,6 +115,9 @@ node scripts/live-watch.mjs 30       # keep "Today's matches" open 30 min, log s
 MATCHDAY_REWIND=1 scripts/start-local.sh start   # replay the evening of 12 Dec 2026 from recorded data, 10x
 ```
 
+The browser scripts (`scripts/*.mjs`, `video/*.mjs`) use Playwright, which is not a dependency of the app:
+`npm i --no-save playwright && npx playwright install chromium`, or point `PLAYWRIGHT_MODULE` at an existing copy.
+
 No match on right now? Rewind mode replays the evening of 12 Dec 2026 from the real football-data.org responses
 recorded that night (clearly marked on screen). An open "Today's matches" screen showed 12 goals and kick-offs
 land in 9 minutes with 0 model calls ([NOTES.md](NOTES.md#rewind-mode-the-score-card-updating-shown-without-a-live-match)).
