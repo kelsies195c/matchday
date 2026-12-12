@@ -65,4 +65,4 @@ node scripts/delay-watch.mjs && node scripts/delay-report.mjs   # measure the sc
 - Deploy (by instruction not done): create the Amplify app, add the env vars listed in `amplify.yml`.
 - Run `node scripts/live-watch.mjs 30` during the PL window 19 to 21 Dec to record an on-screen score change with 0
   model calls (writes `docs/live-watch.log` and `docs/shots/live-update-*.png`).
-- Re-run `node scripts/e2e.mjs` and re-shoot `live-3-matchday` after the last CSS changes.
+- Re-run `node scripts/e2e.mjs` and re-shoot `live-3-matchday` after the last CSS changes (its 390 shots were removed for the re-shoot and are only in git history, commit 12e4f96).
