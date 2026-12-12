@@ -24,7 +24,7 @@ try {
     page.on("request", (r) => r.url().includes("/api/screen") && screenCalls.push(r.url()));
     page.on("pageerror", (e) => console.log("pageerror", e.message));
     page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && console.log(`console.${m.type()}`, m.text().slice(0, 300)));
-    await page.goto(base, { waitUntil: "networkidle" });
+    await page.goto(base, { waitUntil: "load" });
     if (!question) {
       await page.waitForFunction(() => /updated/.test(document.querySelector(".fresh")?.textContent ?? ""), null, { timeout: 60_000 }).catch(() => {});
       await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15_000 }).catch(() => {});

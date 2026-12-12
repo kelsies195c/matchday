@@ -10,8 +10,8 @@ Matchday, Burn The Chat buildathon (Application track). Local repo, author kelsi
 | 2. Component library, generated prompt, guard | done | ef0762f |
 | 3. Server: streaming, self-heal, fallback, replays, tool routes | done | b462a6c |
 | 4. UI: question box, live screens, pins, edits, presets | done | 86e8730, 5ca10e5 |
-| 5. Look and feel, screenshots, polish, rate-limit fixes | done | 09847f7, 12e4f96, last commit |
-| 6. README, NOTES, Amplify config | done | last commit |
+| 5. Look and feel, screenshots, polish, rate-limit fixes | done | 09847f7, 12e4f96, 53fce42, 0e5ba82, 3bee140 |
+| 6. README, NOTES, Amplify config | done | c1c24d1, last commit |
 
 ## What works (verified, not mocked)
 
@@ -19,7 +19,10 @@ Matchday, Burn The Chat buildathon (Application track). Local repo, author kelsi
 - Live model (OpenAI-compatible endpoint) writes screens; the guard checks every program, one repair round, then a
   safe fallback. Three live-model questions screenshotted (Serie A scorers, Galatasaray in the UCL, Bundesliga
   matchday 14).
-- Five recorded replays (`replays/`) with real timing; their Queries hit the live API. Preset chips on the empty state.
+- Five recorded replays (`replays/`) with real timing; their Queries hit the live API. Question cards on the home page.
+- Home page shows today's matches, live first, from a fixed OpenUI program (no model).
+- Busy days read as a scoreboard grouped by competition; on phones each match is one compact row.
+- The guard fixes the root's order: filters first, follow-up questions last.
 - Pins survive a reload with 0 model calls (vitest `tests/pin.test.tsx` and `scripts/e2e.mjs`).
 - `$state` filters (league Picker, matchday Stepper) re-run Queries with 0 model calls.
 - Edits go through lang-core `mergeStatements` (e2e: 5 → 6 blocks, top scorers added).
@@ -30,8 +33,8 @@ Matchday, Burn The Chat buildathon (Application track). Local repo, author kelsi
 
 ## Numbers
 
-- Tests: 65 vitest tests in 6 files, all passing, no network.
-- `scripts/e2e.mjs`: 10/10 checks pass (dev server, 12 Dec). Not re-run after the last CSS changes (stepper width, full-width score sections) because of memory pressure.
+- Tests: 68 vitest tests in 6 files, all passing, no network.
+- `scripts/e2e.mjs`: 10/10 checks pass against the production build (13 Dec, after the last UI changes).
 - Score delay: free-tier scores arrive 5 to 7 minutes after the goal (median 6 min over 6 goals, plus 2 matched by
   hand at 5.3 and 7.0 min). Method and table in NOTES.md.
 - Model: 0.3 to 1.7 s per stream; 4 to 7 s end to end when a repair round runs.
@@ -41,7 +44,7 @@ Matchday, Burn The Chat buildathon (Application track). Local repo, author kelsi
 - Replays: `replay-1-arsenal`, `replay-2-weekend`, `replay-3-relegation`, `replay-4-compare`, `replay-5-today`,
   each `-1440-` and `-390-` with `start`, `mid` (where the stream was slow enough to catch) and `done`.
 - Live model: `live-1-scorers`, `live-2-galatasaray`, `live-3-matchday`, same naming.
-- Dark mode: `dark-compare-390-done.png`, `dark-today-1440-done.png`. Home: `home-1440.png`, `home-390.png`.
+- Dark mode: `dark-compare-390-done.png`, `dark-today-1440-done.png`, `dark-home-*.png`. Home: `home-1440.png`, `home-390.png`.
 - Live updates: `docs/live-watch.log` (start lines only, see above).
 
 ## Run
@@ -65,4 +68,3 @@ node scripts/delay-watch.mjs && node scripts/delay-report.mjs   # measure the sc
 - Deploy (by instruction not done): create the Amplify app, add the env vars listed in `amplify.yml`.
 - Run `node scripts/live-watch.mjs 30` during the PL window 19 to 21 Dec to record an on-screen score change with 0
   model calls (writes `docs/live-watch.log` and `docs/shots/live-update-*.png`).
-- Re-run `node scripts/e2e.mjs` and re-shoot `live-3-matchday` after the last CSS changes (its 390 shots were removed for the re-shoot and are only in git history, commit 12e4f96).

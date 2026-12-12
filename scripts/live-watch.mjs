@@ -24,7 +24,7 @@ page.on("request", (r) => {
   if (r.url().includes("/api/tools/matches")) toolCalls++;
 });
 try {
-  await page.goto(base, { waitUntil: "networkidle" });
+  await page.goto(base, { waitUntil: "load" });
   await page.getByRole("button", { name: "Today's matches" }).click();
   await page.waitForSelector(".status.is-busy", { state: "detached", timeout: 60_000 });
   await page.waitForFunction(() => /updated/.test(document.querySelector(".fresh")?.textContent ?? ""), null, { timeout: 120_000 });

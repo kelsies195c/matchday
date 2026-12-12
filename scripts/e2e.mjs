@@ -32,18 +32,18 @@ const done = () => page.waitForSelector(".status.is-busy", { state: "detached", 
 
 try {
   // 1. Pin, then reload.
-  await page.goto(base, { waitUntil: "networkidle" });
+  await page.goto(base, { waitUntil: "load" });
   await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "load" });
   await page.getByRole("button", { name: "Compare Bayern and Dortmund this season" }).click();
   await done();
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
   await page.getByRole("button", { name: "Pin", exact: true }).click();
   check("pin button shows pinned", (await page.locator(".pinbtn.is-pinned").count()) === 1);
-  await page.goto(base, { waitUntil: "networkidle" });
+  await page.goto(base, { waitUntil: "load" });
   calls.screen = 0;
   calls.tools = [];
-  await page.reload({ waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "load" });
   await page.waitForSelector(".pin .versus", { timeout: 30_000 });
   await page.waitForFunction(() => [...document.querySelectorAll(".pin .statbar__nums .num")].some((n) => /\d/.test(n.textContent ?? "")), null, { timeout: 30_000 });
   await page.screenshot({ path: `${shots}e2e-pinned-home-1440.png`, fullPage: true });
@@ -53,7 +53,7 @@ try {
   // 2. A Picker re-runs its Query without the model.
   await page.getByRole("button", { name: "Who plays this weekend in the Premier League?" }).click();
   await done();
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
   const before = calls.screen;
   const chip = page.locator('.picker [role="radio"]', { hasText: "La Liga" }).first();
   const select = page.locator(".picker select").first();
@@ -61,7 +61,7 @@ try {
     const toolsBefore = calls.tools.length;
     if (await chip.count()) await chip.click();
     else await select.selectOption({ label: "La Liga" });
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
     await page.waitForTimeout(800);
     const fresh = calls.tools.slice(toolsBefore);
     await page.screenshot({ path: `${shots}e2e-picker-laliga-1440.png`, fullPage: true });
@@ -73,15 +73,15 @@ try {
 
   // 3. An edit merges into the current screen (live model).
   if (!argv.includes("--skip-edit")) {
-    await page.goto(base, { waitUntil: "networkidle" });
+    await page.goto(base, { waitUntil: "load" });
     await page.getByRole("button", { name: "How is Arsenal doing lately?" }).click();
     await done();
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
     const blocks = await page.locator(".screen__body > *").count();
     await page.getByLabel("Change this screen").fill("add their top scorer");
     await page.getByLabel("Change this screen").press("Enter");
     await done();
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
     await page.waitForTimeout(1000);
     const after = await page.locator(".screen__body > *").count();
     const body = await page.locator(".screen").innerText();
@@ -91,7 +91,7 @@ try {
   }
 
   // 4. Live refresh without the model.
-  await page.goto(base, { waitUntil: "networkidle" });
+  await page.goto(base, { waitUntil: "load" });
   await page.getByRole("button", { name: "Today's matches" }).click();
   await done();
   const screenCalls = calls.screen;
