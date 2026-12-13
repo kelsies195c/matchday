@@ -10,7 +10,7 @@ A model writes each screen in [OpenUI Lang](https://github.com/thesysdev/openui)
 It writes a small program that names the parts of the screen and the data each part needs, and the browser
 fetches that data from our own API. Every number on screen comes from football-data.org at the moment you look.
 
-**Try it: [master.d19cf8jvhss91.amplifyapp.com](https://master.d19cf8jvhss91.amplifyapp.com)**
+**Try it: [master.d19cf8jvhss91.amplifyapp.com](https://master.d19cf8jvhss91.amplifyapp.com)** · [Demo video (1 min)](https://youtu.be/6hbbNXWiR9I)
 
 Built for the Burn The Chat buildathon (OpenUI by Thesys), Application track.
 

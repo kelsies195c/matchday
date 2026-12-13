@@ -1,6 +1,6 @@
 # Status
 
-Matchday, Burn The Chat buildathon (Application track). Public repo github.com/kelsies195c/matchday (author kelsies195c), live at https://master.d19cf8jvhss91.amplifyapp.com (AWS Amplify, eu-central-1, builds on push to master).
+Matchday, Burn The Chat buildathon (Application track). Public repo github.com/kelsies195c/matchday (author kelsies195c), live at https://master.d19cf8jvhss91.amplifyapp.com (AWS Amplify, eu-central-1, builds on push to master). Demo video: https://youtu.be/6hbbNXWiR9I
 
 ## Phases
 
