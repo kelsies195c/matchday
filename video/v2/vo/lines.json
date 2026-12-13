@@ -1,0 +1,13 @@
+{
+ "l1": "Goals land on an open screen, by themselves. Zero model calls.",
+ "l2": "Ask about football. Get a screen, not a paragraph.",
+ "l3": "A model writes the screen in Open U I Lang. Live queries fill in every number.",
+ "l4": "This is the program it wrote. The data never passes through the model.",
+ "l5": "Change it in plain words. Only the new block is written. The rest stays.",
+ "l6": "A different question gets a different screen, built from the same parts. The interface fits the question.",
+ "l7": "Switch the league, and the query runs again. Zero model calls.",
+ "l8": "Pin it to My Matchday.",
+ "l9": "Phone-sized, and dark, when you want it.",
+ "l10": "Matchday. Built with Open U I.",
+ "l8b": "Reload, and it's back at once. Still live."
+}
