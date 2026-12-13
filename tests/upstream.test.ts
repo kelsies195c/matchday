@@ -11,6 +11,7 @@ describe("upstream rate limit", () => {
     const times: number[] = [];
     const up = createUpstream({
       token: "t",
+      maxWaitMs: Infinity,
       fetchImpl: (async (url: string) => {
         times.push(Date.now());
         return ok({ url });
@@ -69,11 +70,25 @@ describe("upstream rate limit", () => {
     await expect(up.get("/x", TTL.live)).rejects.toThrow(/403/);
   });
 
+  it("fails fast with nothing cached when the window is full, and the retry gets the fetched copy", async () => {
+    let calls = 0;
+    const up = createUpstream({ token: "t", limit: 1, fetchImpl: (async () => (calls++, ok({ n: calls }))) as unknown as typeof fetch });
+    await up.get("/a", TTL.live); // uses the only call of this window
+    const p = up.get("/b", TTL.live);
+    const caught = p.catch((e: Error) => e);
+    await vi.advanceTimersByTimeAsync(8_000);
+    expect(((await caught) as Error).message).toMatch(/busy/);
+    await vi.advanceTimersByTimeAsync(60_000); // the queued fetch still runs
+    expect(calls).toBe(2);
+    expect((await up.get<{ n: number }>("/b", TTL.live)).data.n).toBe(2);
+  });
+
   it("puts user requests ahead of pre-warming", async () => {
     const order: string[] = [];
     const up = createUpstream({
       token: "t",
       limit: 1,
+      maxWaitMs: Infinity,
       fetchImpl: (async (url: string) => {
         order.push(url.split("/v4")[1]);
         return ok({});

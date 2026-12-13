@@ -1,6 +1,6 @@
 # Status
 
-Matchday, Burn The Chat buildathon (Application track). Local repo, author kelsies195c, no remote, not deployed.
+Matchday, Burn The Chat buildathon (Application track). Public repo github.com/kelsies195c/matchday (author kelsies195c), live at https://master.d19cf8jvhss91.amplifyapp.com (AWS Amplify, eu-central-1, builds on push to master).
 
 ## Phases
 
@@ -70,5 +70,4 @@ node scripts/delay-watch.mjs && node scripts/delay-report.mjs   # measure the sc
 
 ## Open
 
-- Deploy (by instruction not done): create the Amplify app, add the env vars listed in `amplify.yml`.
 - Optional: `node scripts/live-watch.mjs 30` during a real match window for a live (not rewind) record.

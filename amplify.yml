@@ -5,6 +5,7 @@
 #   OPENUI_LLM_API_KEY      key for that endpoint                            optional
 #   OPENUI_LLM_MODEL        model name                                       optional
 #   FOOTBALL_DATA_PER_MINUTE  calls per minute this server may make (default 9)  optional
+#   MATCHDAY_WARM=light     pre-warm today's matches only (serverless: each instance has its own limiter)  recommended
 #   MATCHDAY_REWIND=1       replay the recorded evening of 12 Dec 2026 (marked on screen)  optional
 # Without the OPENUI_LLM_* variables the app still works: the preset questions replay recorded answers
 # over live data, and typed questions get a live fallback screen.

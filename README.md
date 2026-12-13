@@ -10,6 +10,8 @@ A model writes each screen in [OpenUI Lang](https://github.com/thesysdev/openui)
 It writes a small program that names the parts of the screen and the data each part needs, and the browser
 fetches that data from our own API. Every number on screen comes from football-data.org at the moment you look.
 
+**Try it: [master.d19cf8jvhss91.amplifyapp.com](https://master.d19cf8jvhss91.amplifyapp.com)**
+
 Built for the Burn The Chat buildathon (OpenUI by Thesys), Application track.
 
 ![Home: question cards and today's matches, live](docs/shots/home-1440.png)
@@ -129,7 +131,10 @@ are in `docs/shots/`.
 
 `amplify.yml` builds it on AWS Amplify Hosting (Next.js SSR). Set `FOOTBALL_DATA_API_KEY` and, for typed
 questions, `OPENUI_LLM_API_BASE`, `OPENUI_LLM_API_KEY`, `OPENUI_LLM_MODEL`. Optional: `FOOTBALL_DATA_PER_MINUTE`
-(default 9), `MATCHDAY_LIMIT_PER_IP_HOUR` (default 40 model calls per IP per hour).
+(default 9), `MATCHDAY_LIMIT_PER_IP_HOUR` (default 40 model calls per IP per hour), `MATCHDAY_WARM=light`
+(pre-warm only today's matches; use it on serverless hosting, where every instance keeps its own rate limiter).
+A request with nothing cached waits at most 8 s for football-data.org, then answers "busy" and the screen retries;
+the fetch carries on and fills the cache.
 
 **Limits:** free-tier scores are about six minutes late and there are no lineups or match events; the cache is
 per server instance.

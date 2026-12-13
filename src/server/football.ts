@@ -45,6 +45,8 @@ export function warm(now = clock()) {
   g.__matchdayWarm = now;
   const up = upstream();
   const paths: [string, number][] = [[LIVE_PATH, TTL.live], [todayPath(now), TTL.live]];
+  // MATCHDAY_WARM=light (serverless, where every instance has its own limiter): today's matches only.
+  if (process.env.MATCHDAY_WARM === "light") return void paths.forEach(([p, ttl]) => up.get(p, ttl, "warm").catch(() => {}));
   for (const c of WARM) paths.push([standingsPath(c), TTL.standings]);
   for (const c of WARM) paths.push([seasonPath(c), TTL.season]);
   paths.push([scorersPath("PL"), TTL.scorers]);

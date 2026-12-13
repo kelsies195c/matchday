@@ -34,6 +34,8 @@ interface Options {
   warmShare?: number;
   /** how long a request with a stale copy waits for a fresh one before the stale copy is served */
   staleAfterMs?: number;
+  /** how long a request with no copy at all waits before it fails fast ("busy"); the fetch keeps going */
+  maxWaitMs?: number;
   maxEntries?: number;
 }
 
@@ -52,6 +54,7 @@ export function createUpstream(opts: Options) {
   const limit = opts.limit ?? 10;
   const windowMs = opts.windowMs ?? 60_000;
   const staleAfterMs = opts.staleAfterMs ?? 2500;
+  const maxWaitMs = opts.maxWaitMs ?? 8000;
   const maxEntries = opts.maxEntries ?? 500;
   const warmLimit = Math.max(1, Math.floor(limit * (opts.warmShare ?? 0.5)));
 
@@ -135,10 +138,20 @@ export function createUpstream(opts: Options) {
     const hit = cache.get(path);
     if (hit && now() - hit.fetchedAt < ttl) return { ...(hit as { data: T; fetchedAt: number }), stale: false };
     const fresh = start(path, pri);
-    if (!hit) return fresh as Promise<Fetched<T>>;
-    const stale = { ...(hit as { data: T; fetchedAt: number }), stale: true };
-    fresh.catch(() => {}); // keeps refreshing in the background
+    fresh.catch(() => {}); // keeps fetching in the background
     let t: ReturnType<typeof setTimeout> | undefined;
+    if (!hit) {
+      // Nothing to show yet: fail fast rather than hold the request past a serverless timeout; the
+      // fetch goes on and fills the cache for the retry.
+      if (pri === "warm" || !Number.isFinite(maxWaitMs)) return fresh as Promise<Fetched<T>>;
+      const busy = new Promise<never>((_, rej) => (t = setTimeout(() => rej(new UpstreamError("football-data.org is busy", 429)), maxWaitMs)));
+      try {
+        return await Promise.race([fresh as Promise<Fetched<T>>, busy]);
+      } finally {
+        clearTimeout(t);
+      }
+    }
+    const stale = { ...(hit as { data: T; fetchedAt: number }), stale: true };
     const timeout = new Promise<Fetched<T>>((r) => (t = setTimeout(() => r(stale), staleAfterMs)));
     try {
       return await Promise.race([fresh as Promise<Fetched<T>>, timeout]);
