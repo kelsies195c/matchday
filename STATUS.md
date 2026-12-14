@@ -22,6 +22,20 @@ Matchday, Burn The Chat buildathon (Application track). Public repo github.com/k
 | PWA install, phone-first home (followed clubs and pinned tabs on top) | done |
 | Weekend goal capture with 0 model calls | prepared (`scripts/weekend-capture.sh`), runs 19 Dec |
 
+Numbers for round 2 (each from a script in the repo):
+
+- `npm test`: 86 vitest tests in 8 files, all passing (71 before this round).
+- `scripts/eval.mjs`: 24 of 25 typed questions pass on a local `next start` with the live model; club screens
+  8/8 with Follow and Calendar, not covered 6/6, every Query answered on 25/25 (`docs/evals/eval-2026-12-14.md`).
+- `scripts/e2e.mjs`: 16/16 against the production build, including Follow, the `.ics` download (Arsenal, 25
+  fixtures), Not covered, manifest and service worker.
+- `scripts/live-watch.mjs` in rewind mode (8 min, 10 followed clubs): 2 goals landed on the pinned scoreboard,
+  5 alerts (2 goals, 3 full times) as toasts and system-notification calls, 0 requests to `/api/screen`
+  (`docs/rewind-watch.log`, `docs/shots/rewind-alert-*.png`, `rewind-goal-*`).
+
+Weekend capture (19 Dec, not run yet): `scripts/weekend-capture.sh 170` started at 14:25 UTC (17:25 TR) covers the
+Bundesliga 14:30 and the Premier League and Championship 15:00 kick-offs.
+
 ## What works (verified, not mocked)
 
 - Live football-data.org v4 data through `/api/tools/*`; the key stays on the server.
@@ -45,8 +59,8 @@ Matchday, Burn The Chat buildathon (Application track). Public repo github.com/k
 
 ## Numbers
 
-- Tests: 71 vitest tests in 7 files, all passing, no network.
-- `scripts/e2e.mjs`: 10/10 checks pass against the production build (13 Dec, after the last UI changes).
+- Tests: 86 vitest tests in 8 files, all passing, no network (14 Dec).
+- `scripts/e2e.mjs`: 16/16 checks pass against the production build (14 Dec).
 - Score delay: free-tier scores arrive 5 to 7 minutes after the goal (median 6 min over 6 goals, plus 2 matched by
   hand at 5.3 and 7.0 min). Method and table in NOTES.md.
 - Model: 0.3 to 1.7 s per stream; 4 to 7 s end to end when a repair round runs.
@@ -79,4 +93,6 @@ node scripts/delay-watch.mjs && node scripts/delay-report.mjs   # measure the sc
 
 ## Open
 
-- Optional: `node scripts/live-watch.mjs 30` during a real match window for a live (not rewind) record.
+- Run `scripts/weekend-capture.sh 170` on Sat 19 Dec from 14:25 UTC for a live (not rewind) goal record; then put
+  the best `live-goal-*` pair in the README.
+- Hosted app: merge and push `app-v2` (no new env vars).

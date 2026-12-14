@@ -134,7 +134,10 @@ The browser scripts (`scripts/*.mjs`, `video/*.mjs`) use Playwright, which is no
 `npm i --no-save playwright && npx playwright install chromium`, or point `PLAYWRIGHT_MODULE` at an existing copy
 (and `PLAYWRIGHT_CHROMIUM` at a Chromium binary if its browser build differs).
 
-**Typed questions** ([docs/evals](docs/evals/)): EVAL_SUMMARY
+**Typed questions** ([docs/evals/eval-2026-12-14.md](docs/evals/eval-2026-12-14.md)): 25 questions typed into a local
+production server with the live model, 6 of them about clubs and leagues the free data doesn't have. 24 pass: all 8
+one-club screens carry both actions, all 6 out-of-coverage questions get the Not covered screen, and every Query on
+all 25 screens answered. The miss: "Compare Man City and Chelsea" came back without a Follow button.
 
 No match on right now? Rewind mode replays the evening of 12 Dec 2026 from the real football-data.org responses
 recorded that night (clearly marked on screen). An open "Today's matches" screen showed 12 goals and kick-offs

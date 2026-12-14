@@ -161,3 +161,8 @@ Decisions made without the user (no one to ask during the run):
   Playwright copies on this machine don't match the one installed browser build.
 - Rate limit: the hosted demo runs `FOOTBALL_DATA_PER_MINUTE=5` on the same key, so local runs during this round
   (eval, weekend capture) use 4 a minute to stay under the key's 10.
+- Headless Chromium can't show system notifications: it reports the permission as denied even when granted.
+  `scripts/live-watch.mjs` therefore reports "granted" to the page and logs each `showNotification` call Matchday
+  makes ("system notification calls" in the log) instead of drawing it. The in-app toasts are real and
+  screenshotted.
+- The eval's one miss (Compare Man City and Chelsea without a Follow button) is left as the model returned it.

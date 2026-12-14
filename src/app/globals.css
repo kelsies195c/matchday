@@ -1657,6 +1657,7 @@ a {
   max-width: 24rem;
 }
 .act {
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;

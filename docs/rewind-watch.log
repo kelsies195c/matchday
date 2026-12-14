@@ -14,3 +14,19 @@
 2026-12-12T23:05:05.260Z CHANGE 559599: Le Havre v Le Mans - upcoming -> Le Havre v Le Mans 1-0 live
 2026-12-12T23:06:05.368Z CHANGE 558490: Como 1907 v Bologna - upcoming -> Como 1907 v Bologna 0-1 live
 2026-12-12T23:07:05.856Z watch end: 12 score/status changes, 11 matches tool calls, 0 model requests after the screen was written
+2026-12-14T02:27:15.957Z REWIND mode: recorded evening of 12 Dec 2026 replayed at 10x, match clock 2026-12-12T19:12:32.970Z
+2026-12-14T02:27:15.958Z watch start: 8 min, 0 requests to /api/screen so far; following M'gladbach, Frankfurt, Man City, Chelsea, Málaga, Barça, Heerenveen, Go Ahead, Marítimo, Rio Ave
+2026-12-14T02:27:15.982Z live now: Heerenveen v Go Ahead 1-0 live | Man City v Chelsea 3-3 live | Málaga v Barça 0-5 live | M'gladbach v Frankfurt 2-2 live | Marítimo v Rio Ave 1-1 live
+2026-12-14T02:29:05.355Z ALERT Goal, Barça: Málaga 0–6 Barça
+2026-12-14T02:29:05.356Z ALERT Goal, Heerenveen: Heerenveen 2–0 Go Ahead
+2026-12-14T02:29:05.362Z SYSTEM NOTIFICATION Goal, Barça: Málaga 0–6 Barça :: La Liga. Free-tier scores arrive about five minutes after the goal.
+2026-12-14T02:29:05.362Z SYSTEM NOTIFICATION Goal, Heerenveen: Heerenveen 2–0 Go Ahead :: Eredivisie. Free-tier scores arrive about five minutes after the goal.
+2026-12-14T02:29:10.124Z CHANGE 558809: Heerenveen v Go Ahead 1-0 live -> Heerenveen v Go Ahead 2-0 live (goal)
+2026-12-14T02:29:10.802Z CHANGE 564779: Málaga v Barça 0-5 live -> Málaga v Barça 0-6 live (goal)
+2026-12-14T02:30:07.856Z ALERT Full time: M'gladbach 2–2 Frankfurt
+2026-12-14T02:30:07.859Z SYSTEM NOTIFICATION Full time: M'gladbach 2–2 Frankfurt :: Bundesliga. You follow M'gladbach.
+2026-12-14T02:33:07.860Z ALERT Full time: Man City 3–3 Chelsea
+2026-12-14T02:33:07.864Z SYSTEM NOTIFICATION Full time: Man City 3–3 Chelsea :: Premier League. You follow Man City.
+2026-12-14T02:35:07.866Z ALERT Full time: Málaga 0–6 Barça
+2026-12-14T02:35:07.877Z SYSTEM NOTIFICATION Full time: Málaga 0–6 Barça :: La Liga. You follow Málaga.
+2026-12-14T02:35:26.668Z watch end: 2 score/status changes (2 goals), 5 in-app alerts, 5 system notification calls, 133 tool calls, 0 requests to /api/screen
