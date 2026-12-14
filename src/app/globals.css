@@ -1717,7 +1717,7 @@ a {
   font-weight: 800;
   font-size: 1.7rem;
   line-height: 1;
-  margin: 0.25rem 0 0.4rem;
+  margin: 0 0 0.4rem;
 }
 .notcov__why {
   margin: 0 0 0.7rem;
@@ -1728,7 +1728,7 @@ a {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 40%), 1fr));
   gap: 0.4rem;
 }
 .notcov__list button {
@@ -1828,4 +1828,14 @@ a {
     animation: none !important;
     transition: none !important;
   }
+}
+.followcard .score--big .score__name {
+  font-size: 1.35rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.followcard .score--big .crest {
+  width: 32px;
+  height: 32px;
 }

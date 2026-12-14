@@ -193,7 +193,6 @@ export function NotCoveredView({ asked, reason }: { asked?: string; reason?: str
   const what = (asked ?? "").trim() || "That";
   return (
     <div className="notcov">
-      <p className="notcov__kicker">Not covered</p>
       <p className="notcov__title">{what} isn&rsquo;t in Matchday&rsquo;s data.</p>
       <p className="notcov__why">
         {reason?.trim() ? `${reason.trim()} ` : ""}Matchday reads the free tier of football-data.org, which has these {COMPETITIONS.length} competitions, live. Tap one:

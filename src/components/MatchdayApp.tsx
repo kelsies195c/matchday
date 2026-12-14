@@ -88,7 +88,7 @@ function LiveScreen({ program, streaming, onAsk }: { program: string; streaming?
             </div>
           </Renderer.QueryError>
         </Renderer>
-        {program && !streaming ? <FreshnessLine f={fresh} /> : null}
+        {program && !streaming && /\bQuery\(/.test(program) ? <FreshnessLine f={fresh} /> : null}
       </div>
     </AskContext.Provider>
   );

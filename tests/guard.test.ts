@@ -97,10 +97,20 @@ describe("root first", () => {
 });
 
 describe("guard: drops that need a repair", () => {
-  it("a single child where a list is required", () => {
-    const g = guard(`root = Screen("T", null, [a])\na = Section("x", Text("y"))`);
+  it("a single child where a list is required is put in brackets, no repair round", () => {
+    const g = guard(`root = Screen("T", null, [a, b])\na = Section("x", Text("y, z"), true)\nl = FixtureList(m.rows, "day")\nm = Query("matches", {when: "today"}, {rows: []})\nb = Section("Next", l)`);
+    expect(g.fatal).toBe(false);
+    expect(g.program).toContain(`a = Section("x", [Text("y, z")], true)`);
+    expect(g.program).toContain(`b = Section("Next", [l])`);
+  });
+  it("a single non-block value is still a repair round", () => {
+    const g = guard(`root = Screen("T", null, [a])\na = Section("x", "just text")`);
     expect(g.fatal).toBe(true);
     expect(repairMessage(g.problems)).toMatch(/\[\.\.\.\]/);
+  });
+  it("a head-to-head of a club with itself is a repair round", () => {
+    const g = guard(`root = Screen("T", null, [r])\nh = Query("head2head", {teamA: 610, teamB: 610}, {rows: []})\nr = H2HRecord(h)`);
+    expect(g.fatal).toBe(true);
   });
   it("an invented function call", () => {
     const g = guard(`root = Screen("T", null, [b])\nb = Picker("C", competitions().rows, $comp)`);

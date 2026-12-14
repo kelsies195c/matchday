@@ -149,6 +149,58 @@ export function fixComponentNamedStatements(program: string): string {
   return program.replace(/^([A-Z][A-Za-z]*)\s*=\s*(?!\1\()(.+)$/gm, (all, name: string, value: string) => (COMPONENTS.has(name) ? `${name.toLowerCase()}Auto = ${name}(${value})` : all));
 }
 
+/** Top-level arguments of a call's text "Name(a, b(c, d), [e])" -> ["a", "b(c, d)", "[e]"], or null. */
+function callArgs(text: string): { head: string; args: string[] } | null {
+  const open = text.indexOf("(");
+  if (open < 0 || !text.trimEnd().endsWith(")")) return null;
+  const body = text.slice(open + 1, text.trimEnd().length - 1);
+  const args: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (c === '"') {
+      const close = body.slice(i + 1).search(/(?<!\\)"/);
+      if (close < 0) return null;
+      cur += body.slice(i, i + close + 2);
+      i += close + 1;
+      continue;
+    }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    if (c === "," && depth === 0) {
+      args.push(cur.trim());
+      cur = "";
+    } else cur += c;
+  }
+  if (cur.trim()) args.push(cur.trim());
+  return { head: text.slice(0, open + 1), args };
+}
+
+/** Where each layout part takes its list of children. */
+const LIST_ARG: Record<string, number> = { Screen: 2, Section: 1, Row: 0, Versus: 2 };
+
+/**
+ * `Section("Next", FixtureList(...), true)`: one block where a list belongs. Such a component is dropped
+ * by the renderer, so the guard puts the brackets in instead of spending a repair round on it.
+ */
+export function wrapSingleChildren(program: string): string {
+  const stmts = statements(program);
+  const byId = new Map(stmts.map((st) => [st.id, st.text.replace(/^\w+\s*=\s*/, "")]));
+  const isBlock = (a: string) => /^[A-Z]\w*\(/.test(a) || (/^\w+$/.test(a) && /^[A-Z]\w*\(/.test(byId.get(a) ?? "") && !/^(Query|Mutation)\(/.test(byId.get(a) ?? ""));
+  return stmts
+    .map((st) => {
+      const m = st.text.match(/^(\w+\s*=\s*)([A-Z]\w*)\(/);
+      const at = m ? LIST_ARG[m[2]] : undefined;
+      if (!m || at == null) return st.text;
+      const call = callArgs(st.text.slice(m[1].length));
+      if (!call || call.args.length <= at || !isBlock(call.args[at])) return st.text;
+      call.args[at] = `[${call.args[at]}]`;
+      return `${m[1]}${call.head}${call.args.join(", ")})`;
+    })
+    .join("\n");
+}
+
 const DATEISH = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b\d{1,2}(st|nd|rd|th)\b|\b20\d\d\b|\b\d{1,2}[/.]\d{1,2}\b/i;
 
 /** A literal subtitle with a date in it was typed by the model, and may be wrong: drop it. */
@@ -158,7 +210,7 @@ export function dropTypedDates(program: string): string {
 
 export function guard(raw: string, opts: { final?: boolean } = {}): Guarded {
   const final = opts.final ?? true;
-  const source = final ? rootFirst(dropTypedDates(adoptStrays(fixComponentNamedStatements(extractProgram(raw))))) : extractProgram(raw);
+  const source = final ? rootFirst(dropTypedDates(wrapSingleChildren(adoptStrays(fixComponentNamedStatements(extractProgram(raw)))))) : extractProgram(raw);
   const problems: Problem[] = [];
   const res = parser.parse(source);
 
@@ -201,11 +253,15 @@ export function guard(raw: string, opts: { final?: boolean } = {}): Guarded {
       if (TEAM_KEYS.has(key) && v != null && v !== "" && !TEAMS.has(Number(v)))
         problems.push({ statement: q.statementId, message: `${key}: ${JSON.stringify(v)} is not a team id.`, hint: "Use a numeric id from the team list; if the club isn't listed, the whole screen is the not-covered pattern (NotCovered and FollowUps).", fatal: true });
       if (key === "competition" && typeof v === "string" && !COMP.has(v.toUpperCase()))
-        problems.push({ statement: q.statementId, message: `competition: "${v}" is not a competition code.`, hint: `Codes: ${[...COMP.keys()].join(", ")}.`, fatal: true });
+        problems.push({ statement: q.statementId, message: `competition: "${v}" is not a competition code.`, hint: `Codes: ${[...COMP.keys()].join(", ")}. A competition that isn't on this list is not covered: the whole screen is then the not-covered pattern (NotCovered and FollowUps), never another league's data.`, fatal: true });
       if (key === "when") {
         when = v;
         if (typeof v === "string" && !WHEN.has(v)) problems.push({ statement: q.statementId, message: `when: "${v}" is not valid.`, hint: "when is today, live, weekend, upcoming, recent or matchday.", fatal: true });
       }
+    }
+    if (tool === "head2head") {
+      const [a, b] = ["teamA", "teamB"].map((k) => literal(args.find(([key]) => key === k)?.[1], res.stateDeclarations));
+      if (a != null && a === b) problems.push({ statement: q.statementId, message: "head2head needs two different clubs.", hint: "A screen about one club has no head2head Query; use team (form, next match) instead.", fatal: true });
     }
     const secs = refreshFor(tool, when);
     if (!q.refreshAST && secs) refresh.set(q.statementId, secs);

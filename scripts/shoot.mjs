@@ -14,7 +14,7 @@ const base = opt("--base", "http://127.0.0.1:3100");
 const theme = opt("--theme", "light");
 const out = new URL("../docs/shots/", import.meta.url).pathname;
 
-const browser = await chromium.launch({ headless: true, args: ["--mute-audio"] });
+const browser = await chromium.launch({ headless: true, args: ["--mute-audio"], executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined });
 const report = {};
 try {
   for (const w of widths) {
@@ -49,7 +49,8 @@ try {
     await page.waitForSelector(".status.is-busy", { state: "detached", timeout: 120_000 });
     const streamMs = Date.now() - t0;
     // Done when every Query has answered: the freshness line shows "updated ...".
-    await page.waitForFunction(() => /updated/.test(document.querySelector(".fresh")?.textContent ?? ""), null, { timeout: 120_000 }).catch(() => console.log("data not loaded in 120 s"));
+    // (A screen with no Query, such as "not covered", has no freshness line.)
+    await page.waitForFunction(() => !document.querySelector(".live .fresh") || /updated/.test(document.querySelector(".live .fresh")?.textContent ?? ""), null, { timeout: 120_000 }).catch(() => console.log("data not loaded in 120 s"));
     await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${out}${name}-${w}-done.png`, fullPage: true });
