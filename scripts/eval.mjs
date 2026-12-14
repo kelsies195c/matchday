@@ -165,7 +165,7 @@ const md = [
   `- **${sum((r) => r.pass)} of ${rows.length} pass.** club ${byKind("club").filter((r) => r.pass).length}/${byKind("club").length}, two ${byKind("two").filter((r) => r.pass).length}/${byKind("two").length}, board ${byKind("board").filter((r) => r.pass).length}/${byKind("board").length}, not covered ${byKind("not").filter((r) => r.pass).length}/${byKind("not").length}.`,
   `- First try ${sum((r) => r.source === "model")}, after the repair round ${sum((r) => r.source === "repaired")}, fallback screen ${sum((r) => r.source === "fallback")}.`,
   `- Every Query answered (HTTP 200) on ${sum((r) => r.dataOk)} of ${rows.length} screens; on ${sum((r) => r.filled)} every answer had rows.`,
-  `- Time to the whole screen: median ${(med(rows.map((r) => r.ms)) / 1000).toFixed(1)} s, slowest ${(Math.max(...rows.map((r) => r.ms)) / 1000).toFixed(1)} s. First finished line: median ${(med(rows.map((r) => r.firstLineMs ?? r.ms)) / 1000).toFixed(1)} s.`,
+  `- Time to the finished program (the model's stream; the data then loads from the Queries): median ${(med(rows.map((r) => r.ms)) / 1000).toFixed(1)} s, slowest ${(Math.max(...rows.map((r) => r.ms)) / 1000).toFixed(1)} s. First finished line: median ${(med(rows.map((r) => r.firstLineMs ?? r.ms)) / 1000).toFixed(1)} s.`,
   "",
   "| # | Question | Kind | Source | Time | Follow | Calendar | Not covered | Queries OK | Parts | Pass |",
   "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",

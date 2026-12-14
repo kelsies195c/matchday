@@ -13,6 +13,15 @@ Matchday, Burn The Chat buildathon (Application track). Public repo github.com/k
 | 5. Look and feel, screenshots, polish, rate-limit fixes | done | 09847f7, 12e4f96, 53fce42, 0e5ba82, 3bee140 |
 | 6. README, NOTES, Amplify config | done | c1c24d1, last commit |
 
+## Round 2 (14 Dec 2026, branch `app-v2`, not pushed)
+
+| Task | State |
+| --- | --- |
+| Follow a club and Add fixtures to my calendar: Mutations the model writes, alerts, `.ics` | done |
+| Eval of 25 typed questions (live model, local `next start`), Not covered screen | done, see `docs/evals/` |
+| PWA install, phone-first home (followed clubs and pinned tabs on top) | done |
+| Weekend goal capture with 0 model calls | prepared (`scripts/weekend-capture.sh`), runs 19 Dec |
+
 ## What works (verified, not mocked)
 
 - Live football-data.org v4 data through `/api/tools/*`; the key stays on the server.

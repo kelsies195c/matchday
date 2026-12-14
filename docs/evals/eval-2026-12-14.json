@@ -1,0 +1,1229 @@
+{
+ "date": "2026-12-14",
+ "base": "http://local",
+ "today": "Monday, 14 December 2026 (Europe/Istanbul)",
+ "rows": [
+  {
+   "n": 1,
+   "question": "How are Liverpool doing?",
+   "kind": "club",
+   "source": "model",
+   "ms": 2405,
+   "firstLineMs": 1067,
+   "parts": [
+    "TeamHeader",
+    "FormStrip",
+    "ScoreCard",
+    "Metric",
+    "FollowButton",
+    "CalendarButton",
+    "TableSlice",
+    "FixtureList",
+    "FollowUps"
+   ],
+   "queries": 2,
+   "dataOk": true,
+   "filled": true,
+   "follow": true,
+   "calendar": true,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 2,
+   "question": "Is Real Madrid in form?",
+   "kind": "club",
+   "source": "model",
+   "ms": 1800,
+   "firstLineMs": 1054,
+   "parts": [
+    "TeamHeader",
+    "FormStrip",
+    "ScoreCard",
+    "Metric",
+    "FollowButton",
+    "CalendarButton",
+    "FollowUps"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": true,
+   "calendar": true,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 3,
+   "question": "When do Barcelona play next?",
+   "kind": "club",
+   "source": "model",
+   "ms": 1274,
+   "firstLineMs": 500,
+   "parts": [
+    "TeamHeader",
+    "ScoreCard",
+    "FollowButton",
+    "CalendarButton",
+    "FollowUps"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": true,
+   "calendar": true,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 4,
+   "question": "Napoli's next games",
+   "kind": "club",
+   "source": "model",
+   "ms": 1226,
+   "firstLineMs": 522,
+   "parts": [
+    "TeamHeader",
+    "ScoreCard",
+    "FixtureList",
+    "FollowButton",
+    "CalendarButton"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": true,
+   "calendar": true,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 5,
+   "question": "PSG this season",
+   "kind": "club",
+   "source": "model",
+   "ms": 2124,
+   "firstLineMs": 606,
+   "parts": [
+    "TeamHeader",
+    "FormStrip",
+    "ScoreCard",
+    "Metric",
+    "FollowButton",
+    "CalendarButton",
+    "TableSlice",
+    "FixtureList",
+    "FollowUps"
+   ],
+   "queries": 2,
+   "dataOk": true,
+   "filled": true,
+   "follow": true,
+   "calendar": true,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 6,
+   "question": "Galatasaray in the Champions League",
+   "kind": "club",
+   "source": "model",
+   "ms": 2383,
+   "firstLineMs": 809,
+   "parts": [
+    "TeamHeader",
+    "FormStrip",
+    "ScoreCard",
+    "H2HRecord",
+    "TableSlice",
+    "FixtureList",
+    "FollowButton",
+    "CalendarButton"
+   ],
+   "queries": 4,
+   "dataOk": true,
+   "filled": false,
+   "follow": true,
+   "calendar": true,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 7,
+   "question": "Ajax results lately",
+   "kind": "club",
+   "source": "model",
+   "ms": 1687,
+   "firstLineMs": 878,
+   "parts": [
+    "TeamHeader",
+    "FormStrip",
+    "ScoreCard",
+    "Metric",
+    "FollowButton",
+    "CalendarButton"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": true,
+   "calendar": true,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 8,
+   "question": "Benfica form",
+   "kind": "club",
+   "source": "model",
+   "ms": 1332,
+   "firstLineMs": 526,
+   "parts": [
+    "TeamHeader",
+    "FormStrip",
+    "ScoreCard",
+    "Metric",
+    "FollowButton",
+    "CalendarButton"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": true,
+   "calendar": true,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 9,
+   "question": "Inter or Milan, who is better this season?",
+   "kind": "two",
+   "source": "model",
+   "ms": 2615,
+   "firstLineMs": 876,
+   "parts": [
+    "Versus",
+    "StatBar",
+    "H2HRecord",
+    "FixtureList",
+    "FollowButton"
+   ],
+   "queries": 3,
+   "dataOk": true,
+   "filled": true,
+   "follow": true,
+   "calendar": false,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 10,
+   "question": "Compare Man City and Chelsea",
+   "kind": "two",
+   "source": "model",
+   "ms": 2065,
+   "firstLineMs": 1191,
+   "parts": [
+    "Versus",
+    "StatBar",
+    "H2HRecord",
+    "FixtureList"
+   ],
+   "queries": 3,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": false,
+   "pass": false
+  },
+  {
+   "n": 11,
+   "question": "Premier League table",
+   "kind": "board",
+   "source": "model",
+   "ms": 1028,
+   "firstLineMs": 473,
+   "parts": [
+    "TableSlice",
+    "FixtureList"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 12,
+   "question": "Who's top of the Bundesliga?",
+   "kind": "board",
+   "source": "model",
+   "ms": 1244,
+   "firstLineMs": 515,
+   "parts": [
+    "TableSlice",
+    "FixtureList",
+    "FollowUps"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 13,
+   "question": "Serie A relegation battle",
+   "kind": "board",
+   "source": "model",
+   "ms": 1424,
+   "firstLineMs": 691,
+   "parts": [
+    "TableSlice",
+    "FixtureList",
+    "FollowUps"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 14,
+   "question": "How many goals has Haaland scored?",
+   "kind": "board",
+   "source": "model",
+   "ms": 1678,
+   "firstLineMs": 430,
+   "parts": [
+    "Metric",
+    "Table",
+    "FollowButton"
+   ],
+   "queries": 2,
+   "dataOk": true,
+   "filled": true,
+   "follow": true,
+   "calendar": false,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 15,
+   "question": "Top scorers in La Liga",
+   "kind": "board",
+   "source": "model",
+   "ms": 1730,
+   "firstLineMs": 1008,
+   "parts": [
+    "Table",
+    "FollowUps"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 16,
+   "question": "What's on today?",
+   "kind": "board",
+   "source": "model",
+   "ms": 989,
+   "firstLineMs": 415,
+   "parts": [
+    "ScoreCards",
+    "FollowUps"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 17,
+   "question": "Champions League fixtures this week",
+   "kind": "board",
+   "source": "model",
+   "ms": 817,
+   "firstLineMs": 415,
+   "parts": [
+    "FixtureList"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": false,
+   "follow": false,
+   "calendar": false,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 18,
+   "question": "Ligue 1 matchday 16",
+   "kind": "board",
+   "source": "model",
+   "ms": 1120,
+   "firstLineMs": 403,
+   "parts": [
+    "Stepper",
+    "FixtureList"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 19,
+   "question": "Brasileirão table",
+   "kind": "board",
+   "source": "model",
+   "ms": 1058,
+   "firstLineMs": 456,
+   "parts": [
+    "TableSlice",
+    "FixtureList"
+   ],
+   "queries": 1,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": false,
+   "pass": true
+  },
+  {
+   "n": 20,
+   "question": "How is Celtic doing?",
+   "kind": "not",
+   "source": "model",
+   "ms": 1106,
+   "firstLineMs": 781,
+   "parts": [
+    "NotCovered",
+    "FollowUps"
+   ],
+   "queries": 0,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": true,
+   "pass": true
+  },
+  {
+   "n": 21,
+   "question": "MLS standings",
+   "kind": "not",
+   "source": "model",
+   "ms": 874,
+   "firstLineMs": 418,
+   "parts": [
+    "NotCovered",
+    "FollowUps"
+   ],
+   "queries": 0,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": true,
+   "pass": true
+  },
+  {
+   "n": 22,
+   "question": "Süper Lig table",
+   "kind": "not",
+   "source": "model",
+   "ms": 895,
+   "firstLineMs": 432,
+   "parts": [
+    "NotCovered",
+    "FollowUps"
+   ],
+   "queries": 0,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": true,
+   "pass": true
+  },
+  {
+   "n": 23,
+   "question": "Boca Juniors next match",
+   "kind": "not",
+   "source": "model",
+   "ms": 862,
+   "firstLineMs": 478,
+   "parts": [
+    "NotCovered",
+    "FollowUps"
+   ],
+   "queries": 0,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": true,
+   "pass": true
+  },
+  {
+   "n": 24,
+   "question": "Serie B table",
+   "kind": "not",
+   "source": "model",
+   "ms": 854,
+   "firstLineMs": 362,
+   "parts": [
+    "NotCovered"
+   ],
+   "queries": 0,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": true,
+   "pass": true
+  },
+  {
+   "n": 25,
+   "question": "FA Cup results",
+   "kind": "not",
+   "source": "repaired",
+   "ms": 1795,
+   "firstLineMs": 387,
+   "parts": [
+    "NotCovered",
+    "FollowUps"
+   ],
+   "queries": 0,
+   "dataOk": true,
+   "filled": true,
+   "follow": false,
+   "calendar": false,
+   "notCovered": true,
+   "pass": true
+  }
+ ],
+ "answers": [
+  {
+   "n": 1,
+   "question": "How are Liverpool doing?",
+   "kind": "club",
+   "raw": "t = Query(\"team\", {team: 64}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nformSec = Section(\"Last five\", FormStrip(t.form))\nnextSec = Section(\"Next match\", ScoreCard(t.next))\npts = Row([Metric(\"Points\", t.points), Metric(\"Goals scored\", t.gf), Metric(\"Clean sheets\", t.cleanSheets)])\nf = Mutation(\"follow\", {team: 64})\ncal = Mutation(\"calendar\", {team: 64})\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nstandings = Query(\"standings\", {team: 64, zone: \"around\", size: 7}, {rows: [], fixtures: []}, 600)\ntable = TableSlice(standings, \"compact\", 64)\nnextGames = FixtureList(standings.fixtures, \"day\")\nroot = Screen(\"Liverpool lately\", t.competition.name, [head, formSec, nextSec, pts, acts, table, nextGames])\nfollowUps = FollowUps([\"How is Manchester City doing?\", \"What about Arsenal's form?\", \"Show me the Premier League table\"])\n",
+   "final": {
+    "program": "root = Screen(\"Liverpool lately\", t.competition.name, [head, formSec, nextSec, pts, acts, table, nextGames, followUps])\nt = Query(\"team\", {team: 64}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nformSec = Section(\"Last five\", [FormStrip(t.form)])\nnextSec = Section(\"Next match\", [ScoreCard(t.next)])\npts = Row([Metric(\"Points\", t.points), Metric(\"Goals scored\", t.gf), Metric(\"Clean sheets\", t.cleanSheets)])\nf = Mutation(\"follow\", {team: 64})\ncal = Mutation(\"calendar\", {team: 64})\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nstandings = Query(\"standings\", {team: 64, zone: \"around\", size: 7}, {rows: [], fixtures: []}, 600)\ntable = TableSlice(standings, \"compact\", 64)\nnextGames = FixtureList(standings.fixtures, \"day\")\nfollowUps = FollowUps([\"How is Manchester City doing?\", \"What about Arsenal's form?\", \"Show me the Premier League table\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 1067,
+   "ms": 2405,
+   "repaired": false,
+   "data": [
+    {
+     "id": "t",
+     "tool": "team",
+     "args": {
+      "team": 64
+     },
+     "status": 200,
+     "tries": 3,
+     "rows": true
+    },
+    {
+     "id": "standings",
+     "tool": "standings",
+     "args": {
+      "team": 64,
+      "zone": "around",
+      "size": 7
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "question": "Is Real Madrid in form?",
+   "kind": "club",
+   "raw": "t = Query(\"team\", {team: 86}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nform = FormStrip(t.form, \"Last five\")\nnext = ScoreCard(t.next)\npts = Row([Metric(\"Points\", t.points), Metric(\"Played\", t.played), Metric(\"Goals scored\", t.gf)])\nf = Mutation(\"follow\", {team: 86})\ncal = Mutation(\"calendar\", {team: 86})\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nroot = Screen(\"Real Madrid lately\", t.competition.name, [head, form, next, pts, acts])\nfollowUps = FollowUps([\"How is Barcelona doing lately?\", \"Show me Real Madrid's next match\", \"What's the La Liga table like?\"])\n",
+   "final": {
+    "program": "root = Screen(\"Real Madrid lately\", t.competition.name, [head, form, next, pts, acts, followUps])\nt = Query(\"team\", {team: 86}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nform = FormStrip(t.form, \"Last five\")\nnext = ScoreCard(t.next)\npts = Row([Metric(\"Points\", t.points), Metric(\"Played\", t.played), Metric(\"Goals scored\", t.gf)])\nf = Mutation(\"follow\", {team: 86})\ncal = Mutation(\"calendar\", {team: 86})\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nfollowUps = FollowUps([\"How is Barcelona doing lately?\", \"Show me Real Madrid's next match\", \"What's the La Liga table like?\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 1054,
+   "ms": 1800,
+   "repaired": false,
+   "data": [
+    {
+     "id": "t",
+     "tool": "team",
+     "args": {
+      "team": 86
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "question": "When do Barcelona play next?",
+   "kind": "club",
+   "raw": "t = Query(\"team\", {team: 81}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nnextMatch = ScoreCard(t.next)\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nf = Mutation(\"follow\", {team: 81})\ncal = Mutation(\"calendar\", {team: 81})\nroot = Screen(\"Barcelona next\", t.competition.name, [head, nextMatch, acts])\nFollowUps([\"When is Real Madrid's next match?\", \"How is Barcelona doing in La Liga?\", \"Show me Barcelona's last five results\"])\n",
+   "final": {
+    "program": "root = Screen(\"Barcelona next\", t.competition.name, [head, nextMatch, acts, extra1])\nt = Query(\"team\", {team: 81}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nnextMatch = ScoreCard(t.next)\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nf = Mutation(\"follow\", {team: 81})\ncal = Mutation(\"calendar\", {team: 81})\nextra1 = FollowUps([\"When is Real Madrid's next match?\", \"How is Barcelona doing in La Liga?\", \"Show me Barcelona's last five results\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 500,
+   "ms": 1274,
+   "repaired": false,
+   "data": [
+    {
+     "id": "t",
+     "tool": "team",
+     "args": {
+      "team": 81
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "question": "Napoli's next games",
+   "kind": "club",
+   "raw": "t = Query(\"team\", {team: 113}, {team: {}, form: [], next: null, upcoming: []}, 60)\nhead = TeamHeader(t)\nnextMatch = ScoreCard(t.next)\nupcoming = FixtureList(t.upcoming, \"day\", \"No upcoming matches\")\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nf = Mutation(\"follow\", {team: 113})\ncal = Mutation(\"calendar\", {team: 113})\n\nroot = Screen(\"Napoli's next games\", t.competition.name, [head, nextMatch, upcoming, acts])\n",
+   "final": {
+    "program": "root = Screen(\"Napoli's next games\", t.competition.name, [head, nextMatch, upcoming, acts])\nt = Query(\"team\", {team: 113}, {team: {}, form: [], next: null, upcoming: []}, 60)\nhead = TeamHeader(t)\nnextMatch = ScoreCard(t.next)\nupcoming = FixtureList(t.upcoming, \"day\", \"No upcoming matches\")\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nf = Mutation(\"follow\", {team: 113})\ncal = Mutation(\"calendar\", {team: 113})",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 522,
+   "ms": 1226,
+   "repaired": false,
+   "data": [
+    {
+     "id": "t",
+     "tool": "team",
+     "args": {
+      "team": 113
+     },
+     "status": 200,
+     "tries": 3,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "question": "PSG this season",
+   "kind": "club",
+   "raw": "t = Query(\"team\", {team: 524}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nformSec = Section(\"Last five\", FormStrip(t.form))\nnextSec = Section(\"Next match\", ScoreCard(t.next))\npts = Row([Metric(\"Points\", t.points), Metric(\"Goals scored\", t.gf), Metric(\"Clean sheets\", t.cleanSheets)])\nf = Mutation(\"follow\", {team: 524})\ncal = Mutation(\"calendar\", {team: 524})\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nstand = Query(\"standings\", {team: 524, zone: \"around\", size: 7}, {rows: [], fixtures: []}, 600)\ntable = TableSlice(stand, \"compact\")\nnextGames = FixtureList(stand.fixtures, \"day\")\nroot = Screen(\"PSG this season\", t.competition.name, [head, formSec, nextSec, pts, acts, table, nextGames])\nfollowUps = FollowUps([\"How is Lyon doing this season?\", \"Show me the Champions League table\", \"What's the latest on Mbappé?\"])\n",
+   "final": {
+    "program": "root = Screen(\"PSG this season\", t.competition.name, [head, formSec, nextSec, pts, acts, table, nextGames, followUps])\nt = Query(\"team\", {team: 524}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nformSec = Section(\"Last five\", [FormStrip(t.form)])\nnextSec = Section(\"Next match\", [ScoreCard(t.next)])\npts = Row([Metric(\"Points\", t.points), Metric(\"Goals scored\", t.gf), Metric(\"Clean sheets\", t.cleanSheets)])\nf = Mutation(\"follow\", {team: 524})\ncal = Mutation(\"calendar\", {team: 524})\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nstand = Query(\"standings\", {team: 524, zone: \"around\", size: 7}, {rows: [], fixtures: []}, 600)\ntable = TableSlice(stand, \"compact\")\nnextGames = FixtureList(stand.fixtures, \"day\")\nfollowUps = FollowUps([\"How is Lyon doing this season?\", \"Show me the Champions League table\", \"What's the latest on Mbappé?\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 606,
+   "ms": 2124,
+   "repaired": false,
+   "data": [
+    {
+     "id": "t",
+     "tool": "team",
+     "args": {
+      "team": 524
+     },
+     "status": 200,
+     "tries": 3,
+     "rows": true
+    },
+    {
+     "id": "stand",
+     "tool": "standings",
+     "args": {
+      "team": 524,
+      "zone": "around",
+      "size": 7
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "question": "Galatasaray in the Champions League",
+   "kind": "club",
+   "raw": "t = Query(\"team\", {team: 610}, {team: {}, form: [], next: null, last: null}, 60)\nh = Query(\"head2head\", {teamA: 610, teamB: 613}, {rows: [], next: null}, 600)\nc = Query(\"matches\", {team: 610, when: \"live\"}, {\"label\":\"Live\",\"matchday\":0,\"count\":0,\"live\":0,\"rows\":[],\"updated\":\"\",\"stale\":false}, 60)\ns = Query(\"standings\", {competition: \"CL\", team: 610}, {\"competition\":{\"code\":\"CL\",\"name\":\"Champions League\"},\"matchday\":0,\"total\":0,\"rows\":[],\"fixtures\":[],\"updated\":\"\",\"stale\":false}, 600)\nhead = TeamHeader(t)\nform = FormStrip(t.form, \"Last five\")\nnext = ScoreCard(t.next)\nrecord = H2HRecord(h)\ntable = TableSlice(s, \"compact\", 610)\nfixtures = FixtureList(s.fixtures, \"day\")\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nf = Mutation(\"follow\", {team: 610})\ncal = Mutation(\"calendar\", {team: 610})\nroot = Screen(\"Galatasaray in UCL\", s.competition.name, [head, form, next, acts, record, table, fixtures])\n",
+   "final": {
+    "program": "root = Screen(\"Galatasaray in UCL\", s.competition.name, [head, form, next, acts, record, table, fixtures])\nt = Query(\"team\", {team: 610}, {team: {}, form: [], next: null, last: null}, 60)\nh = Query(\"head2head\", {teamA: 610, teamB: 613}, {rows: [], next: null}, 600)\nc = Query(\"matches\", {team: 610, when: \"live\"}, {\"label\":\"Live\",\"matchday\":0,\"count\":0,\"live\":0,\"rows\":[],\"updated\":\"\",\"stale\":false}, 60)\ns = Query(\"standings\", {competition: \"CL\", team: 610}, {\"competition\":{\"code\":\"CL\",\"name\":\"Champions League\"},\"matchday\":0,\"total\":0,\"rows\":[],\"fixtures\":[],\"updated\":\"\",\"stale\":false}, 600)\nhead = TeamHeader(t)\nform = FormStrip(t.form, \"Last five\")\nnext = ScoreCard(t.next)\nrecord = H2HRecord(h)\ntable = TableSlice(s, \"compact\", 610)\nfixtures = FixtureList(s.fixtures, \"day\")\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nf = Mutation(\"follow\", {team: 610})\ncal = Mutation(\"calendar\", {team: 610})",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 809,
+   "ms": 2383,
+   "repaired": false,
+   "data": [
+    {
+     "id": "t",
+     "tool": "team",
+     "args": {
+      "team": 610
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    },
+    {
+     "id": "h",
+     "tool": "head2head",
+     "args": {
+      "teamA": 610,
+      "teamB": 613
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": false
+    },
+    {
+     "id": "c",
+     "tool": "matches",
+     "args": {
+      "team": 610,
+      "when": "live"
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": false
+    },
+    {
+     "id": "s",
+     "tool": "standings",
+     "args": {
+      "competition": "CL",
+      "team": 610
+     },
+     "status": 200,
+     "tries": 3,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "question": "Ajax results lately",
+   "kind": "club",
+   "raw": "t = Query(\"team\", {team: 678}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nform = FormStrip(t.form, \"Last five\")\nnext = ScoreCard(t.next)\npts = Row([Metric(\"Points\", t.points), Metric(\"Played\", t.played), Metric(\"Goals scored\", t.gf)])\nf = Mutation(\"follow\", {team: 678})\ncal = Mutation(\"calendar\", {team: 678})\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nroot = Screen(\"Ajax lately\", t.competition.name, [head, form, next, pts, acts])\n",
+   "final": {
+    "program": "root = Screen(\"Ajax lately\", t.competition.name, [head, form, next, pts, acts])\nt = Query(\"team\", {team: 678}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nform = FormStrip(t.form, \"Last five\")\nnext = ScoreCard(t.next)\npts = Row([Metric(\"Points\", t.points), Metric(\"Played\", t.played), Metric(\"Goals scored\", t.gf)])\nf = Mutation(\"follow\", {team: 678})\ncal = Mutation(\"calendar\", {team: 678})\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 878,
+   "ms": 1687,
+   "repaired": false,
+   "data": [
+    {
+     "id": "t",
+     "tool": "team",
+     "args": {
+      "team": 678
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "question": "Benfica form",
+   "kind": "club",
+   "raw": "t = Query(\"team\", {team: 1903}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nform = FormStrip(t.form, \"Last five\")\nnext = ScoreCard(t.next)\npts = Row([Metric(\"Points\", t.points), Metric(\"Played\", t.played), Metric(\"Goals scored\", t.gf)])\nf = Mutation(\"follow\", {team: 1903})\ncal = Mutation(\"calendar\", {team: 1903})\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])\nroot = Screen(\"Benfica form\", t.competition.name, [head, form, next, pts, acts])\n",
+   "final": {
+    "program": "root = Screen(\"Benfica form\", t.competition.name, [head, form, next, pts, acts])\nt = Query(\"team\", {team: 1903}, {team: {}, form: [], next: null, last: null}, 60)\nhead = TeamHeader(t)\nform = FormStrip(t.form, \"Last five\")\nnext = ScoreCard(t.next)\npts = Row([Metric(\"Points\", t.points), Metric(\"Played\", t.played), Metric(\"Goals scored\", t.gf)])\nf = Mutation(\"follow\", {team: 1903})\ncal = Mutation(\"calendar\", {team: 1903})\nacts = Row([FollowButton(t, @Run(f)), CalendarButton(t, @Run(cal))])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 526,
+   "ms": 1332,
+   "repaired": false,
+   "data": [
+    {
+     "id": "t",
+     "tool": "team",
+     "args": {
+      "team": 1903
+     },
+     "status": 200,
+     "tries": 3,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "question": "Inter or Milan, who is better this season?",
+   "kind": "two",
+   "raw": "a = Query(\"team\", {team: 108}, {team: {}}, 60)\nb = Query(\"team\", {team: 98}, {team: {}}, 60)\nh = Query(\"head2head\", {teamA: 108, teamB: 98}, {rows: []}, 600)\nvs = Versus(a, b, [StatBar(\"Points\", a.points, b.points), StatBar(\"Goals scored\", a.gf, b.gf), StatBar(\"Goals conceded\", a.ga, b.ga, true), StatBar(\"Points from last five\", a.formPoints, b.formPoints)])\nrecord = H2HRecord(h)\nmeetings = FixtureList(h.rows, \"none\")\nacts = Row([FollowButton(a, @Run(f)), FollowButton(b, @Run(g))])\nf = Mutation(\"follow\", {team: 108})\ng = Mutation(\"follow\", {team: 98})\nroot = Screen(\"Inter vs Milan\", null, [vs, record, meetings, acts])\n",
+   "final": {
+    "program": "root = Screen(\"Inter vs Milan\", null, [vs, record, meetings, acts])\na = Query(\"team\", {team: 108}, {team: {}}, 60)\nb = Query(\"team\", {team: 98}, {team: {}}, 60)\nh = Query(\"head2head\", {teamA: 108, teamB: 98}, {rows: []}, 600)\nvs = Versus(a, b, [StatBar(\"Points\", a.points, b.points), StatBar(\"Goals scored\", a.gf, b.gf), StatBar(\"Goals conceded\", a.ga, b.ga, true), StatBar(\"Points from last five\", a.formPoints, b.formPoints)])\nrecord = H2HRecord(h)\nmeetings = FixtureList(h.rows, \"none\")\nacts = Row([FollowButton(a, @Run(f)), FollowButton(b, @Run(g))])\nf = Mutation(\"follow\", {team: 108})\ng = Mutation(\"follow\", {team: 98})",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 876,
+   "ms": 2615,
+   "repaired": false,
+   "data": [
+    {
+     "id": "a",
+     "tool": "team",
+     "args": {
+      "team": 108
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    },
+    {
+     "id": "b",
+     "tool": "team",
+     "args": {
+      "team": 98
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    },
+    {
+     "id": "h",
+     "tool": "head2head",
+     "args": {
+      "teamA": 108,
+      "teamB": 98
+     },
+     "status": 200,
+     "tries": 3,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "question": "Compare Man City and Chelsea",
+   "kind": "two",
+   "raw": "a = Query(\"team\", {team: 65}, {team: {}}, 60)\nb = Query(\"team\", {team: 61}, {team: {}}, 60)\nh = Query(\"head2head\", {teamA: 65, teamB: 61}, {rows: []}, 600)\nvs = Versus(a, b, [StatBar(\"Points\", a.points, b.points), StatBar(\"Goals scored\", a.gf, b.gf), StatBar(\"Goals conceded\", a.ga, b.ga, true), StatBar(\"Points from last five\", a.formPoints, b.formPoints)])\nrecord = H2HRecord(h)\nmeetings = FixtureList(h.rows, \"none\")\nroot = Screen(\"Man City vs Chelsea\", null, [vs, record, meetings])\n",
+   "final": {
+    "program": "root = Screen(\"Man City vs Chelsea\", null, [vs, record, meetings])\na = Query(\"team\", {team: 65}, {team: {}}, 60)\nb = Query(\"team\", {team: 61}, {team: {}}, 60)\nh = Query(\"head2head\", {teamA: 65, teamB: 61}, {rows: []}, 600)\nvs = Versus(a, b, [StatBar(\"Points\", a.points, b.points), StatBar(\"Goals scored\", a.gf, b.gf), StatBar(\"Goals conceded\", a.ga, b.ga, true), StatBar(\"Points from last five\", a.formPoints, b.formPoints)])\nrecord = H2HRecord(h)\nmeetings = FixtureList(h.rows, \"none\")",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 1191,
+   "ms": 2065,
+   "repaired": false,
+   "data": [
+    {
+     "id": "a",
+     "tool": "team",
+     "args": {
+      "team": 65
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    },
+    {
+     "id": "b",
+     "tool": "team",
+     "args": {
+      "team": 61
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    },
+    {
+     "id": "h",
+     "tool": "head2head",
+     "args": {
+      "teamA": 65,
+      "teamB": 61
+     },
+     "status": 200,
+     "tries": 3,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "question": "Premier League table",
+   "kind": "board",
+   "raw": "root = Screen(\"Premier League\", null, [table, nextGames])\n\nstandings = Query(\"standings\", {competition: \"PL\"}, {\"competition\": {\"code\": \"PL\", \"name\": \"Premier League\"}, \"rows\": [], \"fixtures\": []}, 600)\n\ntable = TableSlice(standings, \"full\")\n\nnextGames = Section(\"Next matches\", FixtureList(standings.fixtures, \"day\"), true)\n",
+   "final": {
+    "program": "root = Screen(\"Premier League\", null, [table, nextGames])\nstandings = Query(\"standings\", {competition: \"PL\"}, {\"competition\": {\"code\": \"PL\", \"name\": \"Premier League\"}, \"rows\": [], \"fixtures\": []}, 600)\ntable = TableSlice(standings, \"full\")\nnextGames = Section(\"Next matches\", [FixtureList(standings.fixtures, \"day\")], true)",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 473,
+   "ms": 1028,
+   "repaired": false,
+   "data": [
+    {
+     "id": "standings",
+     "tool": "standings",
+     "args": {
+      "competition": "PL"
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "question": "Who's top of the Bundesliga?",
+   "kind": "board",
+   "raw": "root = Screen(\"Bundesliga leaders\", null, [table, nextGames, more])\n\nstandings = Query(\"standings\", {competition: \"BL1\", zone: \"top\", size: 5}, {competition: {code: \"BL1\", name: \"\"}, rows: []}, 600)\ntable = TableSlice(standings, \"race\")\n\nnextGames = Section(\"Next matches\", FixtureList(standings.fixtures, \"day\"), true)\n\nmore = FollowUps([\"How is Bayern doing?\", \"Show me the relegation battle\", \"Who's top scorer in the Bundesliga?\"])\n",
+   "final": {
+    "program": "root = Screen(\"Bundesliga leaders\", null, [table, nextGames, more])\nstandings = Query(\"standings\", {competition: \"BL1\", zone: \"top\", size: 5}, {competition: {code: \"BL1\", name: \"\"}, rows: []}, 600)\ntable = TableSlice(standings, \"race\")\nnextGames = Section(\"Next matches\", [FixtureList(standings.fixtures, \"day\")], true)\nmore = FollowUps([\"How is Bayern doing?\", \"Show me the relegation battle\", \"Who's top scorer in the Bundesliga?\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 515,
+   "ms": 1244,
+   "repaired": false,
+   "data": [
+    {
+     "id": "standings",
+     "tool": "standings",
+     "args": {
+      "competition": "BL1",
+      "zone": "top",
+      "size": 5
+     },
+     "status": 200,
+     "tries": 3,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "question": "Serie A relegation battle",
+   "kind": "board",
+   "raw": "$league = \"SA\"\nstandings = Query(\"standings\", {competition: $league, zone: \"bottom\", size: 7}, {rows: [], fixtures: []}, 600)\nfight = TableSlice(standings, \"gaps\")\ntheirGames = FixtureList(standings.fixtures, \"day\")\nroot = Screen(\"Relegation battle\", standings.competition.name, [fight, theirGames])\nfollowUps = FollowUps([\"Show me the Serie A title race\", \"How is Napoli doing lately?\", \"What's happening in La Liga?\"])\n",
+   "final": {
+    "program": "root = Screen(\"Relegation battle\", standings.competition.name, [fight, theirGames, followUps])\n$league = \"SA\"\nstandings = Query(\"standings\", {competition: $league, zone: \"bottom\", size: 7}, {rows: [], fixtures: []}, 600)\nfight = TableSlice(standings, \"gaps\")\ntheirGames = FixtureList(standings.fixtures, \"day\")\nfollowUps = FollowUps([\"Show me the Serie A title race\", \"How is Napoli doing lately?\", \"What's happening in La Liga?\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 691,
+   "ms": 1424,
+   "repaired": false,
+   "data": [
+    {
+     "id": "standings",
+     "tool": "standings",
+     "args": {
+      "competition": "SA",
+      "zone": "bottom",
+      "size": 7
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "question": "How many goals has Haaland scored?",
+   "kind": "board",
+   "raw": "$club = 65\nclub = Query(\"team\", {team: $club}, {team: {}, form: []}, 60)\nscorers = Query(\"scorers\", {team: $club}, {rows: []}, 60)\nhaalandRow = @Filter(scorers.rows, \"player\", \"==\", \"Erling Haaland\")[0]\ngoalCount = haalandRow ? haalandRow.goals : 0\ntopScorers = Table([\n  Col(\"Player\", scorers.rows.player),\n  Col(\"Club\", scorers.rows.team, \"team\"),\n  Col(\"Goals\", scorers.rows.goals, \"number\"),\n  Col(\"Assists\", scorers.rows.assists, \"number\")\n])\nroot = Screen(\"Haaland's goals\", club.team.name, [\n  Metric(\"Goals this season\", goalCount),\n  Section(\"Top scorers\", [topScorers], true)\n])\nfollow = Mutation(\"follow\", {team: $club})\nacts = Row([FollowButton(club, @Run(follow))])\n",
+   "final": {
+    "program": "root = Screen(\"Haaland's goals\", club.team.name, [\n  Metric(\"Goals this season\", goalCount),\n  Section(\"Top scorers\", [topScorers], true), acts])\n$club = 65\nclub = Query(\"team\", {team: $club}, {team: {}, form: []}, 60)\nscorers = Query(\"scorers\", {team: $club}, {rows: []}, 60)\nhaalandRow = @Filter(scorers.rows, \"player\", \"==\", \"Erling Haaland\")[0]\ngoalCount = haalandRow ? haalandRow.goals : 0\ntopScorers = Table([\n  Col(\"Player\", scorers.rows.player),\n  Col(\"Club\", scorers.rows.team, \"team\"),\n  Col(\"Goals\", scorers.rows.goals, \"number\"),\n  Col(\"Assists\", scorers.rows.assists, \"number\")\n])\nfollow = Mutation(\"follow\", {team: $club})\nacts = Row([FollowButton(club, @Run(follow))])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 430,
+   "ms": 1678,
+   "repaired": false,
+   "data": [
+    {
+     "id": "club",
+     "tool": "team",
+     "args": {
+      "team": 65
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    },
+    {
+     "id": "scorers",
+     "tool": "scorers",
+     "args": {
+      "team": 65
+     },
+     "status": 200,
+     "tries": 3,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "question": "Top scorers in La Liga",
+   "kind": "board",
+   "raw": "scorersData = Query(\"scorers\", {competition: \"PD\"}, {competition: {}, rows: []}, 600)\ntopScorersTable = Table([\n  Col(\"Player\", scorersData.rows.player),\n  Col(\"Club\", scorersData.rows.team, \"team\"),\n  Col(\"Goals\", scorersData.rows.goals, \"number\"),\n  Col(\"Assists\", scorersData.rows.assists, \"number\")\n])\n\nroot = Screen(\"La Liga Top Scorers\", scorersData.competition.name, [topScorersTable])\nfollowUps = FollowUps([\"Show me Premier League top scorers\", \"Who's leading in Serie A?\", \"How is Real Madrid doing?\"])\n",
+   "final": {
+    "program": "root = Screen(\"La Liga Top Scorers\", scorersData.competition.name, [topScorersTable, followUps])\nscorersData = Query(\"scorers\", {competition: \"PD\"}, {competition: {}, rows: []}, 600)\ntopScorersTable = Table([\n  Col(\"Player\", scorersData.rows.player),\n  Col(\"Club\", scorersData.rows.team, \"team\"),\n  Col(\"Goals\", scorersData.rows.goals, \"number\"),\n  Col(\"Assists\", scorersData.rows.assists, \"number\")\n])\nfollowUps = FollowUps([\"Show me Premier League top scorers\", \"Who's leading in Serie A?\", \"How is Real Madrid doing?\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 1008,
+   "ms": 1730,
+   "repaired": false,
+   "data": [
+    {
+     "id": "scorersData",
+     "tool": "scorers",
+     "args": {
+      "competition": "PD"
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "question": "What's on today?",
+   "kind": "board",
+   "raw": "root = Screen(\"Today's matches\", null, [scoreCards, more])\n\nmatches = Query(\"matches\", {when: \"today\"}, {\"label\":\"\",\"matchday\":0,\"count\":0,\"live\":0,\"rows\":[],\"updated\":\"\",\"stale\":false}, 60)\n\nscoreCards = ScoreCards(matches.rows, \"No matches today\")\n\nmore = FollowUps([\"Show me this weekend's fixtures\", \"How is Liverpool doing lately?\", \"What's the Premier League table like?\"])\n",
+   "final": {
+    "program": "root = Screen(\"Today's matches\", null, [scoreCards, more])\nmatches = Query(\"matches\", {when: \"today\"}, {\"label\":\"\",\"matchday\":0,\"count\":0,\"live\":0,\"rows\":[],\"updated\":\"\",\"stale\":false}, 60)\nscoreCards = ScoreCards(matches.rows, \"No matches today\")\nmore = FollowUps([\"Show me this weekend's fixtures\", \"How is Liverpool doing lately?\", \"What's the Premier League table like?\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 415,
+   "ms": 989,
+   "repaired": false,
+   "data": [
+    {
+     "id": "matches",
+     "tool": "matches",
+     "args": {
+      "when": "today"
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "question": "Champions League fixtures this week",
+   "kind": "board",
+   "raw": "root = Screen(\"Champions League this week\", null, [matchesList])\n\nmatches = Query(\"matches\", {competition: \"CL\", when: \"weekend\"}, {\"label\":\"\",\"matchday\":0,\"count\":0,\"live\":0,\"rows\":[],\"updated\":\"\",\"stale\":false}, 60)\nmatchesList = FixtureList(matches.rows, \"day\")\n",
+   "final": {
+    "program": "root = Screen(\"Champions League this week\", null, [matchesList])\nmatches = Query(\"matches\", {competition: \"CL\", when: \"weekend\"}, {\"label\":\"\",\"matchday\":0,\"count\":0,\"live\":0,\"rows\":[],\"updated\":\"\",\"stale\":false}, 60)\nmatchesList = FixtureList(matches.rows, \"day\")",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 415,
+   "ms": 817,
+   "repaired": false,
+   "data": [
+    {
+     "id": "matches",
+     "tool": "matches",
+     "args": {
+      "competition": "CL",
+      "when": "weekend"
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": false
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "question": "Ligue 1 matchday 16",
+   "kind": "board",
+   "raw": "$md = 16\nround = Query(\"matches\", {competition: \"FL1\", when: \"matchday\", matchday: $md}, {\"label\":\"\",\"matchday\":0,\"count\":0,\"live\":0,\"rows\":[],\"updated\":\"\",\"stale\":false}, 300)\nstep = Stepper(\"Matchday\", $md, 1, 38, round.matchday)\nlist = FixtureList(round.rows, \"day\")\nroot = Screen(\"Ligue 1 Matchday 16\", round.label, [step, list])\n",
+   "final": {
+    "program": "root = Screen(\"Ligue 1 Matchday 16\", round.label, [step, list])\n$md = 16\nround = Query(\"matches\", {competition: \"FL1\", when: \"matchday\", matchday: $md}, {\"label\":\"\",\"matchday\":0,\"count\":0,\"live\":0,\"rows\":[],\"updated\":\"\",\"stale\":false}, 300)\nstep = Stepper(\"Matchday\", $md, 1, 38, round.matchday)\nlist = FixtureList(round.rows, \"day\")",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 403,
+   "ms": 1120,
+   "repaired": false,
+   "data": [
+    {
+     "id": "round",
+     "tool": "matches",
+     "args": {
+      "competition": "FL1",
+      "when": "matchday",
+      "matchday": 16
+     },
+     "status": 200,
+     "tries": 1,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "question": "Brasileirão table",
+   "kind": "board",
+   "raw": "root = Screen(\"Brasileirão table\", null, [table, fixtures])\n\nstandings = Query(\"standings\", {competition: \"BSA\"}, {\"competition\": {\"code\": \"BSA\", \"name\": \"Brasileirão Série A\"}, \"matchday\": 0, \"total\": 0, \"rows\": [], \"fixtures\": []}, 600)\ntable = TableSlice(standings, \"full\")\nfixtures = Section(\"Next matches\", FixtureList(standings.fixtures, \"day\"), true)\n",
+   "final": {
+    "program": "root = Screen(\"Brasileirão table\", null, [table, fixtures])\nstandings = Query(\"standings\", {competition: \"BSA\"}, {\"competition\": {\"code\": \"BSA\", \"name\": \"Brasileirão Série A\"}, \"matchday\": 0, \"total\": 0, \"rows\": [], \"fixtures\": []}, 600)\ntable = TableSlice(standings, \"full\")\nfixtures = Section(\"Next matches\", [FixtureList(standings.fixtures, \"day\")], true)",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 456,
+   "ms": 1058,
+   "repaired": false,
+   "data": [
+    {
+     "id": "standings",
+     "tool": "standings",
+     "args": {
+      "competition": "BSA"
+     },
+     "status": 200,
+     "tries": 3,
+     "rows": true
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "question": "How is Celtic doing?",
+   "kind": "not",
+   "raw": "root = Screen(\"Not covered\", null, [nc, more])\nnc = NotCovered(\"Celtic\")\nmore = FollowUps([\"Show me the Championship table\", \"How is Arsenal doing lately?\", \"What's the Premier League standings?\"])\n",
+   "final": {
+    "program": "root = Screen(\"Not covered\", null, [nc, more])\nnc = NotCovered(\"Celtic\")\nmore = FollowUps([\"Show me the Championship table\", \"How is Arsenal doing lately?\", \"What's the Premier League standings?\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 781,
+   "ms": 1106,
+   "repaired": false,
+   "data": []
+  },
+  {
+   "n": 21,
+   "question": "MLS standings",
+   "kind": "not",
+   "raw": "root = Screen(\"MLS standings\", null, [nc, more])\nnc = NotCovered(\"MLS\")\nmore = FollowUps([\"Show me the Premier League table\", \"How is Liverpool doing lately?\", \"What's the Bundesliga table like?\"])\n",
+   "final": {
+    "program": "root = Screen(\"MLS standings\", null, [nc, more])\nnc = NotCovered(\"MLS\")\nmore = FollowUps([\"Show me the Premier League table\", \"How is Liverpool doing lately?\", \"What's the Bundesliga table like?\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 418,
+   "ms": 874,
+   "repaired": false,
+   "data": []
+  },
+  {
+   "n": 22,
+   "question": "Süper Lig table",
+   "kind": "not",
+   "raw": "root = Screen(\"Süper Lig table\", null, [nc, more])\nnc = NotCovered(\"Süper Lig\", \"Only top divisions are covered: PL, PD, BL1, SA, FL1, CL, DED, PPL, ELC\")\nmore = FollowUps([\"Show me the Premier League table\", \"How is Real Madrid doing lately?\", \"Show me the Bundesliga standings\"])\n",
+   "final": {
+    "program": "root = Screen(\"Süper Lig table\", null, [nc, more])\nnc = NotCovered(\"Süper Lig\", \"Only top divisions are covered: PL, PD, BL1, SA, FL1, CL, DED, PPL, ELC\")\nmore = FollowUps([\"Show me the Premier League table\", \"How is Real Madrid doing lately?\", \"Show me the Bundesliga standings\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 432,
+   "ms": 895,
+   "repaired": false,
+   "data": []
+  },
+  {
+   "n": 23,
+   "question": "Boca Juniors next match",
+   "kind": "not",
+   "raw": "root = Screen(\"Boca Juniors next match\", null, [nc, more])\nnc = NotCovered(\"Boca Juniors\")\nmore = FollowUps([\"Show me the Brasileirão Série A table\", \"How is Flamengo doing lately?\", \"What's the next match for River Plate?\"])\n",
+   "final": {
+    "program": "root = Screen(\"Boca Juniors next match\", null, [nc, more])\nnc = NotCovered(\"Boca Juniors\")\nmore = FollowUps([\"Show me the Brasileirão Série A table\", \"How is Flamengo doing lately?\", \"What's the next match for River Plate?\"])",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 478,
+   "ms": 862,
+   "repaired": false,
+   "data": []
+  },
+  {
+   "n": 24,
+   "question": "Serie B table",
+   "kind": "not",
+   "raw": "root = Screen(\"Serie B table\", null, [nc])\n\nnc = NotCovered(\"Serie B\", \"Only Serie A is covered\")\n",
+   "final": {
+    "program": "root = Screen(\"Serie B table\", null, [nc])\nnc = NotCovered(\"Serie B\", \"Only Serie A is covered\")",
+    "source": "model",
+    "problems": []
+   },
+   "firstLineMs": 362,
+   "ms": 854,
+   "repaired": false,
+   "data": []
+  },
+  {
+   "n": 25,
+   "question": "FA Cup results",
+   "kind": "not",
+   "raw": "root = Screen(\"FA Cup results\", null, [matches])\n\nmatches = Query(\"matches\", {competition: \"FA\", when: \"recent\", days: 14}, {\"label\":\"\",\"matchday\":0,\"count\":0,\"live\":0,\"rows\":[],\"updated\":\"\",\"stale\":false}, 300)\nlist = FixtureList(matches.rows, \"day\")\n\nFollowUps([\"Show me the Premier League table\", \"How is Arsenal doing lately?\", \"What's the latest in the Champions League?\"])\n#matchday:repair \"competition: \\\"FA\\\" is not a competition code.\"\nroot = Screen(\"Not covered\", null, [nc, more])\n\nnc = NotCovered(\"FA Cup\", \"The FA Cup is not covered. Only league and continental competitions are supported.\")\nmore = FollowUps([\"Show me the Premier League table\", \"How is Arsenal doing lately?\", \"What's the latest in the Champions League?\"])\n",
+   "final": {
+    "program": "root = Screen(\"Not covered\", null, [nc, more])\nnc = NotCovered(\"FA Cup\", \"The FA Cup is not covered. Only league and continental competitions are supported.\")\nmore = FollowUps([\"Show me the Premier League table\", \"How is Arsenal doing lately?\", \"What's the latest in the Champions League?\"])",
+    "source": "repaired",
+    "problems": []
+   },
+   "firstLineMs": 387,
+   "ms": 1795,
+   "repaired": true,
+   "data": []
+  }
+ ]
+}

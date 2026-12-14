@@ -83,10 +83,14 @@ function LiveScreen({ program, streaming, onAsk, compact }: { program: string; s
         >
           <Renderer.Content style={{ opacity: 1 }} />
           <Renderer.QueryError>
-            <div className="error" role="alert">
-              <p>Live data didn&rsquo;t load for part of this screen. It retries by itself; you can also retry now.</p>
-              <Renderer.Retry>Retry</Renderer.Retry>
-            </div>
+            {compact ? (
+              <p className="fresh fresh--warn">Waiting for football-data.org. It retries by itself.</p>
+            ) : (
+              <div className="error" role="alert">
+                <p>Live data didn&rsquo;t load for part of this screen. It retries by itself; you can also retry now.</p>
+                <Renderer.Retry>Retry</Renderer.Retry>
+              </div>
+            )}
           </Renderer.QueryError>
         </Renderer>
         {program && !streaming && /\bQuery\(/.test(program) ? <FreshnessLine f={fresh} compact={compact} /> : null}
