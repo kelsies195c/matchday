@@ -116,3 +116,48 @@ Limit: the watcher logged score changes, not every status change, so a match tha
 - "Run during the PL 19 to 21 Dec window": refresh with no model call was verified live on 12 Dec 2026 (3 refreshes
   in 125 s); goals landing on an open screen are recorded in rewind mode (above). Re-run
   `node scripts/live-watch.mjs 30` during any match window for a live record.
+
+## Round 2 (14 Dec 2026): actions, coverage, phone, weekend capture
+
+Decisions made without the user (no one to ask during the run):
+
+- **Follow and Calendar are Mutations the model writes**, `f = Mutation("follow", {team: 57})` fired by
+  `FollowButton(t, @Run(f))`, and the same for `calendar`. The guard checks them like Queries: only these two tools,
+  a real team id, never a Query of a write tool and never a Mutation of a read tool. Both run in the browser
+  (the tool provider is shared with the Queries). The buttons also work with no action (an older pin): they then
+  call the same tool directly.
+- **Follow** stores the club in localStorage. Its card (a fixed OpenUI program, a `team` Query refreshed every
+  60 s, no model) goes on top of My Matchday. Every tool result any open screen receives is checked for a followed
+  club's match moving forward: kick-off, a goal, full time. That raises an in-app toast and, when the browser
+  allows it, a system notification through the service worker (Android only shows notifications that come from
+  one). **No server push**: alerts come while a Matchday tab is open, and the button says so. Web Push would
+  need a push service, a VAPID key and a store of subscriptions; not worth it for a demo on free hosting.
+- Alerts only count forward moves (more goals, a later status), so two screens reading caches of different ages
+  can't announce one goal twice, and a change seen after more than 15 minutes away is not announced (old news).
+- **Calendar** is `GET /api/calendar?team=<id>`: the club's fixtures still to come in every competition it plays,
+  as RFC 5545 iCalendar (one stable UID per match, CRLF, folded lines; a date with no kick-off time yet is an
+  all-day TENTATIVE event). The button downloads it, and offers the same URL as a `webcal://` subscription so
+  moved kick-offs follow. It costs one or two cached season fixture lists per club.
+- **Not covered is a screen**: `NotCovered("Celtic")` says the club isn't in the data and lists the 12 covered
+  competitions as taps. The prompt names the usual misses (second divisions: Serie B is not SA), and when the
+  model still guesses an id or a code, the guard's repair hint points at the not-covered screen; if the repair
+  fails too, the fallback is a not-covered screen with today's covered matches instead of a generic one.
+- **The guard puts brackets around a single child** (`Section("Next", FixtureList(...))`) instead of spending a
+  repair round on it, and treats a head-to-head of a club with itself as a repair.
+- **Phone-first home**: followed clubs (a swipeable row), then pinned screens as tabs (one live screen at a time,
+  not a long scroll of all of them), then today's matches, then the question cards. The first-visit intro is
+  smaller on phones.
+- **PWA**: `src/app/manifest.ts`, icons drawn by `scripts/make-icons.py`, `public/sw.js` (network first; the cached
+  shell only when offline; `/api/*` never cached). An Install button appears where the browser offers it.
+- **Replays**: the Arsenal preset was re-recorded with the new prompt (real model, first attempt), so it now
+  carries the two actions. Re-recording Bayern v Dortmund failed 3 times on the recorder's own rule (no FollowUps),
+  so the 12 Dec recording stays.
+- **tsconfig excludes `video/`**: the Remotion film sources (committed 13 Dec) import `remotion`, which is not
+  installed in the app, so `tsc` and therefore `next build` failed on a clean checkout. Excluding the folder
+  fixes the build; the video files are untouched.
+- A day-label test depended on the real date ("Tomorrow"); it now pins the clock to the night the fixtures were
+  recorded.
+- Browser scripts accept `PLAYWRIGHT_CHROMIUM` (a Chromium binary) next to `PLAYWRIGHT_MODULE`, because the
+  Playwright copies on this machine don't match the one installed browser build.
+- Rate limit: the hosted demo runs `FOOTBALL_DATA_PER_MINUTE=5` on the same key, so local runs during this round
+  (eval, weekend capture) use 4 a minute to stay under the key's 10.

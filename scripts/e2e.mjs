@@ -2,7 +2,10 @@
 //  1. pin a screen, reload: it renders with fresh data and no model call;
 //  2. a Picker ($state) re-runs its Query with no model call;
 //  3. an edit ("add their top scorer") merges into the current screen;
-//  4. a live screen refreshes its Query by itself, with no model call.
+//  4. Follow and Calendar (the screen's Mutations): the club lands on My Matchday, the .ics downloads;
+//  5. a club the data doesn't have gets the Not covered screen (live model);
+//  6. the app is installable: manifest, icons, an active service worker;
+//  7. a live screen refreshes its Query by itself, with no model call.
 // Usage: node scripts/e2e.mjs [--base http://127.0.0.1:3100] [--skip-edit] [--live-wait 130]
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -19,7 +22,7 @@ const check = (name, ok, detail = "") => {
 };
 
 const browser = await chromium.launch({ headless: true, args: ["--mute-audio"], executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined });
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["notifications"], acceptDownloads: true });
 const page = await ctx.newPage();
 const calls = { screen: 0, tools: [] };
 page.on("request", (r) => {
@@ -90,7 +93,48 @@ try {
     check("edit shows a scorer", calls.tools.some((c) => c.name === "scorers"));
   }
 
-  // 4. Live refresh without the model.
+  // 4. The actions: Follow and Calendar are Mutations in the Arsenal screen's program.
+  await page.goto(base, { waitUntil: "load" });
+  await page.getByRole("button", { name: "How is Arsenal doing lately?" }).click();
+  await done();
+  const follow = page.getByRole("button", { name: "Follow Arsenal" });
+  await follow.waitFor({ timeout: 30_000 });
+  const screenBefore = calls.screen;
+  await follow.click();
+  await page.getByRole("button", { name: "Following Arsenal" }).waitFor({ timeout: 10_000 });
+  check("Follow turns into Following", true);
+  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 60_000 }), page.getByRole("button", { name: "Add fixtures to my calendar" }).click()]);
+  const file = await download.path();
+  const ics = file ? (await import("node:fs")).readFileSync(file, "utf8") : "";
+  const label = await page.locator(".act", { hasText: "fixtures downloaded" }).textContent({ timeout: 30_000 }).catch(() => "");
+  const events = ics.split("BEGIN:VEVENT").length - 1;
+  check("Calendar downloads an .ics of the fixtures", download.suggestedFilename().endsWith(".ics") && events > 0 && label.startsWith(`${events} `), `${download.suggestedFilename()}, ${events} events, button "${label}"`);
+  await page.screenshot({ path: `${shots}e2e-actions-1440.png` });
+  check("the actions made no model call", calls.screen === screenBefore);
+  await page.goto(base, { waitUntil: "load" });
+  await page.waitForSelector(".following .followcard .score", { timeout: 60_000 });
+  check("the followed club is on My Matchday with its match", (await page.locator(".followcard").count()) === 1);
+
+  // 5. Not covered (live model).
+  if (!argv.includes("--skip-edit")) {
+    await page.getByLabel("Ask about football").fill("How is Celtic doing?");
+    await page.getByLabel("Ask about football").press("Enter");
+    await done();
+    const nc = await page.locator(".notcov").count();
+    const comps = await page.locator(".notcov__list button").count();
+    check("a club off the list gets the Not covered screen with what is covered", nc === 1 && comps >= 12, `${comps} competitions listed`);
+  }
+
+  // 6. Installable.
+  const pwa = await page.evaluate(async () => {
+    const href = document.querySelector('link[rel="manifest"]')?.getAttribute("href");
+    const m = href ? await fetch(href).then((r) => r.json()) : null;
+    const reg = await Promise.race([navigator.serviceWorker?.ready, new Promise((r) => setTimeout(() => r(null), 8000))]);
+    return { display: m?.display, icons: (m?.icons ?? []).map((i) => i.sizes), sw: !!reg?.active };
+  });
+  check("manifest, 192 and 512 icons, active service worker", pwa.display === "standalone" && pwa.icons.includes("192x192") && pwa.icons.includes("512x512") && pwa.sw, JSON.stringify(pwa));
+
+  // 7. Live refresh without the model.
   await page.goto(base, { waitUntil: "load" });
   await page.getByRole("button", { name: "Today's matches" }).click();
   await done();
