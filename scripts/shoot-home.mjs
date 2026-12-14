@@ -44,6 +44,7 @@ try {
     await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${out}home-mine-${w}.png`, fullPage: true });
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: `${out}home-mine-${w}-top.png` });
     console.log(`${w}: home-mine-${w}.png, ${screenCalls} model requests`);
 

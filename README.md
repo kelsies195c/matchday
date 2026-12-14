@@ -6,6 +6,13 @@ every match being played right now. The screen stays live on its own. Scores ref
 ten, and a screen you pin to **My Matchday** reloads tomorrow with tomorrow's numbers, without asking the model
 again.
 
+It is also something you act on, not only read. A club's screen carries two actions the model writes as OpenUI
+Mutations: **Follow** puts the club's live card on top of My Matchday and raises an alert when its match kicks
+off, a goal lands or it ends (while a Matchday tab is open; there is no server push), and **Add fixtures to my
+calendar** downloads an `.ics` of every fixture it has left, or subscribes to it. Ask about a club or league the
+free data doesn't have and you get a **Not covered** screen that lists what is. It installs to a phone's home
+screen.
+
 A model writes each screen in [OpenUI Lang](https://github.com/thesysdev/openui). The model never sees a score.
 It writes a small program that names the parts of the screen and the data each part needs, and the browser
 fetches that data from our own API. Every number on screen comes from football-data.org at the moment you look.
@@ -60,8 +67,11 @@ meetings = FixtureList(h.rows, "none", "Past meetings")
 - `Query("team", {team: 5}, ..., 60)` calls `/api/tools/team` and refreshes it every 60 s. Team ids come from a
   list the model is given (167 clubs); the guard rejects any id that isn't on it.
 - The parts are small and generic: `TeamHeader`, `FormStrip`, `ScoreCard(s)`, `FixtureList`, `TableSlice`,
-  `Versus`, `StatBar`, `H2HRecord`, `Metric`, `Table`/`Col`, `Picker`, `Stepper`, `FollowUps`. There is no
-  "comparison component"; the model composes one from parts.
+  `Versus`, `StatBar`, `H2HRecord`, `Metric`, `Table`/`Col`, `Picker`, `Stepper`, `FollowUps`, `NotCovered`,
+  `FollowButton`, `CalendarButton`. There is no "comparison component"; the model composes one from parts.
+- Actions are Mutations: `f = Mutation("follow", {team: 57})` and `FollowButton(t, @Run(f))`, the same for
+  `calendar`. They fire only on a tap and run in the browser. The guard accepts only these two write tools, with a
+  real team id. Club screens get them; tables and scoreboards don't.
 - Filters are `$state`: `Picker("League", leagues, $league)` with `Query("standings", {competition: $league})`
   re-runs the query when you tap another league chip. No model call.
 - The guard puts the root first so the screen streams top-down, moves filters to the top and follow-up
@@ -109,16 +119,22 @@ Free-tier scores arrive 5 to 7 minutes after the goal (median 6, measured agains
 ## Checks
 
 ```bash
-npm test                             # 71 vitest tests, no network (fixtures recorded once)
+npm test                             # 86 vitest tests, no network (fixtures recorded once)
 npm run typecheck
-node scripts/e2e.mjs                 # headless browser: pin/reload, picker, edit, live refresh
+node scripts/eval.mjs                # 25 typed questions against a local server with the live model
+node scripts/e2e.mjs                 # headless browser: pin/reload, picker, edit, follow, calendar, not covered, install, live refresh
 node scripts/shoot.mjs <name> "<question>" [--preset] [--widths 1440,390] [--theme dark]
-node scripts/live-watch.mjs 30       # keep "Today's matches" open 30 min, log score changes and model calls
+node scripts/shoot-home.mjs          # My Matchday with followed clubs and pins, 1440 and 390; manifest and service worker
+node scripts/live-watch.mjs 30       # 30 min on a phone-sized My Matchday: logs every score change and alert, 0 model calls
+scripts/weekend-capture.sh 170       # the same against its own production server, for a match window
 MATCHDAY_REWIND=1 scripts/start-local.sh start   # replay the evening of 12 Dec 2026 from recorded data, 10x
 ```
 
 The browser scripts (`scripts/*.mjs`, `video/*.mjs`) use Playwright, which is not a dependency of the app:
-`npm i --no-save playwright && npx playwright install chromium`, or point `PLAYWRIGHT_MODULE` at an existing copy.
+`npm i --no-save playwright && npx playwright install chromium`, or point `PLAYWRIGHT_MODULE` at an existing copy
+(and `PLAYWRIGHT_CHROMIUM` at a Chromium binary if its browser build differs).
+
+**Typed questions** ([docs/evals](docs/evals/)): EVAL_SUMMARY
 
 No match on right now? Rewind mode replays the evening of 12 Dec 2026 from the real football-data.org responses
 recorded that night (clearly marked on screen). An open "Today's matches" screen showed 12 goals and kick-offs

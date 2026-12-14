@@ -43,13 +43,14 @@ const ago = (ms: number) => {
   return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
 };
 
-function FreshnessLine({ f }: { f: Freshness | null }) {
+function FreshnessLine({ f, compact }: { f: Freshness | null; compact?: boolean }) {
   const [, tick] = useState(0);
   useEffect(() => {
     const t = setInterval(() => tick((n) => n + 1), 2_000);
     return () => clearInterval(t);
   }, []);
   // The free data tier allows 10 calls a minute; a cold server queues its first fetches.
+  if (compact) return <p className={`fresh${f?.stale ? " fresh--warn" : ""}`}>{f?.oldest ? `updated ${ago(f.oldest)}` : "Fetching…"}</p>;
   if (f?.waitingSince && Date.now() - f.waitingSince > 4000)
     return <p className="fresh fresh--warn">Waiting for football-data.org: the free tier allows 10 calls a minute, so this fetch is queued. It fills in by itself.</p>;
   if (!f || (!f.oldest && !f.error)) return <p className="fresh">Fetching live data…</p>;
@@ -64,7 +65,7 @@ function FreshnessLine({ f }: { f: Freshness | null }) {
 }
 
 /** One rendered screen: its own tool provider, so its freshness line is about its own data. */
-function LiveScreen({ program, streaming, onAsk }: { program: string; streaming?: boolean; onAsk: (q: string) => void }) {
+function LiveScreen({ program, streaming, onAsk, compact }: { program: string; streaming?: boolean; onAsk: (q: string) => void; compact?: boolean }) {
   const [fresh, setFresh] = useState<Freshness | null>(null);
   const tools = useMemo(() => makeToolProvider(setFresh), []);
   return (
@@ -88,7 +89,7 @@ function LiveScreen({ program, streaming, onAsk }: { program: string; streaming?
             </div>
           </Renderer.QueryError>
         </Renderer>
-        {program && !streaming && /\bQuery\(/.test(program) ? <FreshnessLine f={fresh} /> : null}
+        {program && !streaming && /\bQuery\(/.test(program) ? <FreshnessLine f={fresh} compact={compact} /> : null}
       </div>
     </AskContext.Provider>
   );
@@ -357,7 +358,7 @@ function Following({ follows, onAsk }: { follows: Follow[]; onAsk: (q: string) =
       <div className="following__list">
         {follows.map((f) => (
           <div className="followcard" key={f.id}>
-            <LiveScreen program={followProgram(f)} onAsk={onAsk} />
+            <LiveScreen program={followProgram(f)} onAsk={onAsk} compact />
             <div className="followcard__bar">
               <button type="button" className="ghost" onClick={() => onAsk(`How is ${f.name ?? "this club"} doing lately?`)}>
                 Open
