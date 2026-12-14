@@ -3,7 +3,8 @@
 import { mergeStatements, Renderer } from "@openuidev/react-lang";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { library } from "@/lib/library";
-import { askScreen, loadPins, makeToolProvider, savePins, type Freshness, type Pin } from "@/lib/client";
+import { askScreen, loadPins, makeToolProvider, MUTATIONS, savePins, type Freshness, type Pin } from "@/lib/client";
+import { ALERT, useFollows, type Follow, type ScoreEvent } from "@/lib/follow";
 import { completeStatements, screenTitle } from "@/lib/program";
 import { AskContext } from "./controls";
 
@@ -138,6 +139,7 @@ export function MatchdayApp() {
   const [edit, setEdit] = useState("");
   const [showProgram, setShowProgram] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const install = useInstall();
 
   useEffect(() => {
     setPins(loadPins());
@@ -262,6 +264,11 @@ export function MatchdayApp() {
             <button type="button" className={!screen ? "is-on" : ""} onClick={goHome}>
               My Matchday{pins.length ? <span className="count num">{pins.length}</span> : null}
             </button>
+            {install ? (
+              <button type="button" className="install" onClick={install}>
+                Install
+              </button>
+            ) : null}
             <button type="button" className="iconbtn" onClick={toggleTheme} aria-label="Switch light or dark">
               <Icon d={SUN} />
             </button>
@@ -273,6 +280,7 @@ export function MatchdayApp() {
         </form>
       </header>
       <RewindBanner />
+      <Alerts />
 
       <main className="main">
         {screen ? (
@@ -337,54 +345,160 @@ export function MatchdayApp() {
   );
 }
 
-function Home({ pins, onAsk, onOpen, onUnpin }: { pins: Pin[]; onAsk: (q: string) => void; onOpen: (p: Pin) => void; onUnpin: (id: string) => void }) {
-  const cards = (
-    <div className="presets">
-      <h2 className="presets__title">{pins.length ? "Ask something else" : "Try a question"}</h2>
-      <div className="presets__list">
-        {PRESET_CARDS.map(([q, gives]) => (
-          <button type="button" key={q} className="qcard" onClick={() => onAsk(q)}>
-            <span className="qcard__q">{q}</span>
-            <span className="qcard__gives">{gives}</span>
-          </button>
+/** A followed club's card: a fixed OpenUI program (no model), its live or next match, refreshed every minute. */
+const followProgram = (f: Follow) => `root = Screen(${JSON.stringify(f.name ?? "")}, null, [card])
+t = Query("team", {team: ${f.id}}, {team: {}, next: null, last: null}, 60)
+card = ScoreCard(t.next ? t.next : t.last)`;
+
+function Following({ follows, onAsk }: { follows: Follow[]; onAsk: (q: string) => void }) {
+  return (
+    <section className="following" aria-label="Clubs you follow">
+      <h2 className="home__label">Following</h2>
+      <div className="following__list">
+        {follows.map((f) => (
+          <div className="followcard" key={f.id}>
+            <LiveScreen program={followProgram(f)} onAsk={onAsk} />
+            <div className="followcard__bar">
+              <button type="button" className="ghost" onClick={() => onAsk(`How is ${f.name ?? "this club"} doing lately?`)}>
+                Open
+              </button>
+              <button type="button" className="ghost" onClick={() => void MUTATIONS.follow({ team: f.id, on: false })}>
+                Unfollow
+              </button>
+            </div>
+          </div>
         ))}
       </div>
-    </div>
+    </section>
   );
-  if (pins.length)
-    return (
-      <div className="home">
-        <div className="pins">
-          {pins.map((p) => (
-            <section className="pin" key={p.id} aria-label={p.title}>
-              <div className="pin__bar">
-                <button type="button" className="ghost" onClick={() => onOpen(p)}>
-                  Open
-                </button>
-                <button type="button" className="ghost" onClick={() => onUnpin(p.id)}>
-                  Unpin
-                </button>
-              </div>
-              <LiveScreen program={p.program} onAsk={onAsk} />
-            </section>
-          ))}
-        </div>
-        {cards}
-      </div>
-    );
+}
+
+const TAB = "matchday.pinTab";
+
+/** Pinned screens on top: one tab per pin, the chosen one live below. Phones get one screen, not a scroll of all of them. */
+function Pinned({ pins, onAsk, onOpen, onUnpin }: { pins: Pin[]; onAsk: (q: string) => void; onOpen: (p: Pin) => void; onUnpin: (id: string) => void }) {
+  const [tab, setTab] = useState<string | null>(null);
+  useEffect(() => setTab(localStorage.getItem(TAB)), []);
+  const current = pins.find((p) => p.id === tab) ?? pins[0];
+  const choose = (id: string) => {
+    setTab(id);
+    localStorage.setItem(TAB, id);
+  };
   return (
-    <div className="home home--first">
-      <div className="intro">
-        <h1 className="intro__title">Your matchday, built from questions.</h1>
-        <p className="intro__lead">Ask about any club, league or round. You get a screen made for that question, and its scores, tables and fixtures keep updating by themselves. Pin the ones you want here every time.</p>
+    <section className="pinned" aria-label="Pinned screens">
+      <div className="pinned__head">
+        <h2 className="home__label">Pinned</h2>
+        {pins.length > 1 ? (
+          <div className="pinned__tabs" role="tablist" aria-label="Pinned screens">
+            {pins.map((p) => (
+              <button type="button" role="tab" key={p.id} aria-selected={p.id === current.id} className={p.id === current.id ? "is-on" : ""} onClick={() => choose(p.id)}>
+                {p.title}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
+      <div className="pin" role={pins.length > 1 ? "tabpanel" : undefined} aria-label={current.title}>
+        <div className="pin__bar">
+          <button type="button" className="ghost" onClick={() => onOpen(current)}>
+            Open
+          </button>
+          <button type="button" className="ghost" onClick={() => onUnpin(current.id)}>
+            Unpin
+          </button>
+        </div>
+        <LiveScreen key={current.id} program={current.program} onAsk={onAsk} />
+      </div>
+    </section>
+  );
+}
+
+function Home({ pins, onAsk, onOpen, onUnpin }: { pins: Pin[]; onAsk: (q: string) => void; onOpen: (p: Pin) => void; onUnpin: (id: string) => void }) {
+  const follows = useFollows();
+  const mine = pins.length > 0 || follows.length > 0;
+  return (
+    <div className={`home${mine ? " home--mine" : " home--first"}`}>
+      {mine ? null : (
+        <div className="intro">
+          <h1 className="intro__title">Your matchday, built from questions.</h1>
+          <p className="intro__lead">Ask about any club, league or round and get a screen made for that question. Its scores, tables and fixtures keep updating by themselves. Pin a screen or follow a club and it waits here.</p>
+        </div>
+      )}
+      {follows.length ? <Following follows={follows} onAsk={onAsk} /> : null}
+      {pins.length ? <Pinned pins={pins} onAsk={onAsk} onOpen={onOpen} onUnpin={onUnpin} /> : null}
       <aside className="rightnow" aria-label="Today's matches">
         <LiveScreen program={RIGHT_NOW} onAsk={onAsk} />
         <button type="button" className="rightnow__all" onClick={() => onAsk("Today's matches")}>
           Open the full scoreboard
         </button>
       </aside>
-      {cards}
+      <div className="presets">
+        <h2 className="presets__title">{mine ? "Ask something else" : "Try a question"}</h2>
+        <div className="presets__list">
+          {PRESET_CARDS.map(([q, gives]) => (
+            <button type="button" key={q} className="qcard" onClick={() => onAsk(q)}>
+              <span className="qcard__q">{q}</span>
+              <span className="qcard__gives">{gives}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
+}
+
+/** Score alerts inside the app: shown whether or not system notifications are allowed. */
+function Alerts() {
+  const [list, setList] = useState<(ScoreEvent & { key: number })[]>([]);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const ev = { ...(e as CustomEvent<ScoreEvent>).detail, key: Date.now() + Math.random() };
+      setList((l) => [...l.slice(-2), ev]);
+      setTimeout(() => setList((l) => l.filter((x) => x.key !== ev.key)), 12_000);
+    };
+    window.addEventListener(ALERT, on);
+    return () => window.removeEventListener(ALERT, on);
+  }, []);
+  if (!list.length) return null;
+  return (
+    <div className="alerts" role="status" aria-live="polite">
+      {list.map((a) => (
+        <div className={`alert alert--${a.kind}`} key={a.key}>
+          {a.crest ? <img src={a.crest} alt="" width={28} height={28} /> : null}
+          <div>
+            <b>{a.title}</b>
+            <span>{a.body}</span>
+          </div>
+          <button type="button" aria-label="Dismiss" onClick={() => setList((l) => l.filter((x) => x.key !== a.key))}>
+            ×
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Install as an app where the browser offers it (Chrome, Edge, Android); the service worker makes it installable. */
+function useInstall() {
+  const [prompt, setPrompt] = useState<(Event & { prompt: () => Promise<void> }) | null>(null);
+  useEffect(() => {
+    if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    const on = (e: Event) => {
+      e.preventDefault();
+      setPrompt(e as Event & { prompt: () => Promise<void> });
+    };
+    const done = () => setPrompt(null);
+    window.addEventListener("beforeinstallprompt", on);
+    window.addEventListener("appinstalled", done);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", on);
+      window.removeEventListener("appinstalled", done);
+    };
+  }, []);
+  return prompt
+    ? () => {
+        void prompt.prompt();
+        setPrompt(null);
+      }
+    : null;
 }

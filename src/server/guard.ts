@@ -4,7 +4,7 @@
 
 import { createParser, split, tokenize, type ASTNode, type LibraryJSONSchema } from "@openuidev/lang-core";
 import spec from "../generated/spec.json";
-import { refreshFor } from "../lib/tool-specs";
+import { MUTATION_NAMES, refreshFor } from "../lib/tool-specs";
 import { extractProgram } from "../lib/program";
 import { COMP, TEAMS } from "./teams";
 import { TOOL_NAMES } from "./tools";
@@ -66,7 +66,7 @@ export function adoptStrays(source: string): string {
   const orphans = parser.parse(program).meta.orphaned.filter((id) => {
     const st = stmts.find((s) => s.id === id);
     const used = new RegExp(`\\b${id}\\b`);
-    return st && /^\w+\s*=\s*[A-Z]\w*\(/.test(st.text) && !stmts.some((o) => o.id !== id && used.test(o.text.replace(/^\w+\s*=/, "")));
+    return st && /^\w+\s*=\s*[A-Z]\w*\(/.test(st.text) && !/^\w+\s*=\s*(Query|Mutation)\(/.test(st.text) && !stmts.some((o) => o.id !== id && used.test(o.text.replace(/^\w+\s*=/, "")));
   });
   if (!orphans.length) return program;
   // The last root is the one that counts (spec 2.4).
@@ -190,7 +190,8 @@ export function guard(raw: string, opts: { final?: boolean } = {}): Guarded {
     if (!q.complete) continue;
     const tool = q.toolAST?.k === "Str" ? q.toolAST.v : null;
     if (!tool || !(TOOL_NAMES as string[]).includes(tool)) {
-      problems.push({ statement: q.statementId, message: `Unknown tool ${JSON.stringify(tool)}.`, hint: `Tools: ${TOOL_NAMES.join(", ")}.`, fatal: true });
+      const write = MUTATION_NAMES.includes(String(tool));
+      problems.push({ statement: q.statementId, message: write ? `"${tool}" is a Mutation tool, not a Query.` : `Unknown tool ${JSON.stringify(tool)}.`, hint: write ? `Write ${q.statementId} = Mutation("${tool}", {team: <id>}) and fire it from a button with @Run(${q.statementId}).` : `Tools: ${TOOL_NAMES.join(", ")}.`, fatal: true });
       continue;
     }
     const args = q.argsAST?.k === "Obj" ? q.argsAST.entries : [];
@@ -198,7 +199,7 @@ export function guard(raw: string, opts: { final?: boolean } = {}): Guarded {
     for (const [key, node] of args) {
       const v = literal(node, res.stateDeclarations);
       if (TEAM_KEYS.has(key) && v != null && v !== "" && !TEAMS.has(Number(v)))
-        problems.push({ statement: q.statementId, message: `${key}: ${JSON.stringify(v)} is not a team id.`, hint: "Use a numeric id from the team list; if the club isn't listed, say so in a Note.", fatal: true });
+        problems.push({ statement: q.statementId, message: `${key}: ${JSON.stringify(v)} is not a team id.`, hint: "Use a numeric id from the team list; if the club isn't listed, the whole screen is the not-covered pattern (NotCovered and FollowUps).", fatal: true });
       if (key === "competition" && typeof v === "string" && !COMP.has(v.toUpperCase()))
         problems.push({ statement: q.statementId, message: `competition: "${v}" is not a competition code.`, hint: `Codes: ${[...COMP.keys()].join(", ")}.`, fatal: true });
       if (key === "when") {
@@ -208,6 +209,19 @@ export function guard(raw: string, opts: { final?: boolean } = {}): Guarded {
     }
     const secs = refreshFor(tool, when);
     if (!q.refreshAST && secs) refresh.set(q.statementId, secs);
+  }
+
+  for (const m of res.mutationStatements ?? []) {
+    const tool = m.toolAST?.k === "Str" ? m.toolAST.v : null;
+    if (!tool || !MUTATION_NAMES.includes(tool)) {
+      problems.push({ statement: m.statementId, message: `Mutation tool ${JSON.stringify(tool)} doesn't exist.`, hint: `The only Mutations are ${MUTATION_NAMES.join(" and ")}; read-only data is a Query.`, fatal: true });
+      continue;
+    }
+    const args = m.argsAST?.k === "Obj" ? m.argsAST.entries : [];
+    const team = args.find(([k]) => k === "team")?.[1];
+    const v = literal(team, res.stateDeclarations);
+    if (!team || (v != null && !TEAMS.has(Number(v))))
+      problems.push({ statement: m.statementId, message: `${m.statementId}: ${tool} needs {team: <id>} with an id from the team list.`, hint: "Use the same numeric id as the club's team Query.", fatal: true });
   }
 
   // Write in the refresh intervals the model left out, so live screens stay live without it.
@@ -228,8 +242,19 @@ export function repairMessage(problems: Problem[]): string {
     .join("\n");
 }
 
+/** A failed screen whose problem was a club or competition off the lists: answer "not covered". */
+export const offList = (problems: { message: string }[]) => problems.some((p) => /is not a team id|is not a competition code/.test(p.message));
+
 /** Shown when both attempts fail: a real, live screen, plus the reason. */
-export function fallbackProgram(question: string): string {
+export function fallbackProgram(question: string, opts: { notCovered?: boolean } = {}): string {
+  if (opts.notCovered)
+    return [
+      `root = Screen("Not covered", null, [nc, today, more])`,
+      `nc = NotCovered("That club or competition", ${JSON.stringify(`You asked: “${question.slice(0, 80)}”.`)})`,
+      `m = Query("matches", {when: "today"}, {rows: []}, 60)`,
+      `today = Section("Today in what is covered", [ScoreCards(m.rows, "No matches today.")], true)`,
+      `more = FollowUps(["Today's matches", "Show me the Premier League table", "Who plays this weekend in the Premier League?"])`,
+    ].join("\n");
   const q = JSON.stringify(question.slice(0, 80));
   return [
     `root = Screen("Today's football", "That question didn't turn into a screen, so here is today's live board.", [sorry, live, more])`,

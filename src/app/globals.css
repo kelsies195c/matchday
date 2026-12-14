@@ -127,7 +127,7 @@ a {
   /* mown-pitch stripes */
   background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 72px, transparent 72px 144px);
   color: var(--top-ink, var(--accent-ink));
-  padding: 0.55rem max(1rem, calc((100% - 1120px) / 2 + 1rem)) 0.75rem;
+  padding: calc(0.55rem + env(safe-area-inset-top)) max(1rem, calc((100% - 1120px) / 2 + 1rem)) 0.75rem;
   border-bottom: 3px solid var(--live);
 }
 .top__bar {
@@ -1524,6 +1524,302 @@ a {
   justify-content: flex-end;
   gap: 0.25rem;
   margin-bottom: -0.25rem;
+}
+
+/* ---------- home: yours first (followed clubs, then pinned screens), then today, then questions ---------- */
+.home--mine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+@media (min-width: 900px) {
+  .home--mine {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    column-gap: 2.5rem;
+    align-items: start;
+  }
+  .home--mine .following,
+  .home--mine .presets {
+    grid-column: 1 / -1;
+  }
+  .home--mine .pinned {
+    grid-column: 1;
+  }
+  .home--mine .rightnow {
+    grid-column: 2;
+  }
+  .home--mine:not(:has(.pinned)) .rightnow {
+    grid-column: 1 / -1;
+  }
+}
+.home__label {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.45rem;
+  margin: 0;
+}
+.following__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(16.5rem, 1fr);
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.25rem;
+  margin-top: 0.5rem;
+}
+@media (min-width: 900px) {
+  .following__list {
+    grid-auto-columns: minmax(16.5rem, calc((100% - 1.5rem) / 3));
+  }
+}
+.followcard {
+  scroll-snap-align: start;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--live);
+  padding: 0.55rem 0.75rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+}
+.followcard .screen__head {
+  border-top: 0;
+  padding: 0;
+  margin: 0 0 0.3rem;
+}
+.followcard .screen__title {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.followcard .score--big {
+  box-shadow: none;
+  padding: 0;
+  background: none;
+}
+.followcard .fresh {
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+}
+.followcard__bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin-top: auto;
+}
+.pinned__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.pinned__tabs {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.1rem;
+}
+.pinned__tabs button {
+  flex: none;
+  border: 2px solid var(--ink);
+  background: none;
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pinned__tabs button.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (max-width: 600px) {
+  .intro__title {
+    font-size: 2.6rem;
+  }
+  .intro__lead {
+    font-size: 1rem;
+    margin-top: 0.6rem;
+  }
+  .home--first {
+    gap: 1.25rem;
+  }
+}
+
+/* ---------- actions: follow a club, its fixtures to a calendar ---------- */
+.row:has(> .act-wrap) {
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.act-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 24rem;
+}
+.act {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  font-size: 0.98rem;
+  min-height: 2.75rem;
+}
+.act:hover {
+  filter: brightness(1.08);
+}
+.act.is-on {
+  background: var(--panel);
+  color: var(--accent);
+}
+.act:disabled {
+  opacity: 0.7;
+}
+.act--loading {
+  width: 11rem;
+  background: var(--hair);
+  border-color: var(--hair);
+}
+.act__note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.act__note a {
+  color: inherit;
+  font-weight: 600;
+}
+.act__note--warn {
+  color: var(--loss);
+}
+
+/* ---------- not covered ---------- */
+.notcov {
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  border-left: 6px solid var(--live);
+  padding: 0.9rem 1rem 1rem;
+}
+.notcov__kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.notcov__title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.7rem;
+  line-height: 1;
+  margin: 0.25rem 0 0.4rem;
+}
+.notcov__why {
+  margin: 0 0 0.7rem;
+  max-width: 60ch;
+}
+.notcov__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.4rem;
+}
+.notcov__list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: left;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+  padding: 0.5rem 0.6rem;
+  font-weight: 600;
+  min-height: 2.75rem;
+}
+.notcov__list button:hover {
+  border-color: var(--ink);
+}
+.notcov__code {
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 3px;
+  padding: 0.05rem 0.3rem;
+  min-width: 2.4rem;
+  text-align: center;
+}
+
+/* ---------- score alerts ---------- */
+.alerts {
+  position: fixed;
+  z-index: 30;
+  top: calc(0.75rem + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(26rem, calc(100% - 1.5rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  background: var(--ink);
+  color: var(--paper);
+  border-left: 6px solid var(--live);
+  padding: 0.65rem 0.75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: drop 0.3s ease-out;
+}
+.alert--goal {
+  border-left-color: var(--live);
+}
+.alert img {
+  flex: none;
+  background: #fff;
+  border-radius: 4px;
+  padding: 2px;
+}
+.alert div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.alert b {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  line-height: 1.05;
+}
+.alert span {
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+.alert button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+}
+@keyframes drop {
+  from {
+    transform: translateY(-0.75rem);
+    opacity: 0;
+  }
+}
+.install {
+  border: 2px solid currentColor !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

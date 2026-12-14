@@ -1,5 +1,6 @@
 // Browser side: the tool provider the Renderer runs Queries with, the screen stream reader, and pins.
 
+import { calendarResults, loadFollows, setFollow, watchResult } from "./follow";
 import { CONTROL, extractProgram } from "./program";
 
 // ---------- tools ----------
@@ -45,12 +46,52 @@ export function makeToolProvider(onFresh?: (f: Freshness) => void) {
       throw new Error(error!);
     }
     error = null;
+    watchResult(body);
     if (body.updated) metas.set(`${name}:${JSON.stringify(args)}`, { updated: Date.parse(body.updated), stale: !!body.stale, live: (body.live ?? 0) > 0 || body.next?.status === "live" });
     report();
     return body;
   };
-  return Object.fromEntries(["matches", "standings", "team", "head2head", "scorers", "teams", "competitions"].map((n) => [n, call(n)]));
+  return { ...Object.fromEntries(QUERY_TOOLS.map((n) => [n, call(n)])), ...MUTATIONS };
 }
+
+export const QUERY_TOOLS = ["matches", "standings", "team", "head2head", "scorers", "teams", "competitions"];
+
+const teamId = (args: Record<string, unknown>) => {
+  const id = Number(args?.team);
+  if (!Number.isInteger(id) || id <= 0) throw new Error("team must be a team id");
+  return id;
+};
+
+/**
+ * The two write actions a screen can offer, run by the browser when their button is pressed:
+ * follow (toggle a club: its card on My Matchday plus score alerts) and calendar (download an .ics of
+ * the club's fixtures still to come).
+ */
+export const MUTATIONS = {
+  async follow(args: Record<string, unknown>) {
+    const id = teamId(args);
+    const on = typeof args.on === "boolean" ? args.on : !loadFollows().some((f) => f.id === id);
+    setFollow(id, on);
+    const alerts = typeof Notification === "undefined" ? "unsupported" : Notification.permission;
+    return { team: id, following: on, alerts };
+  },
+  async calendar(args: Record<string, unknown>) {
+    const id = teamId(args);
+    calendarResults.delete(id);
+    const res = await fetch(`/api/calendar?team=${id}`);
+    if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Fixtures are unavailable for a moment.");
+    const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "matchday-fixtures.ics";
+    const href = URL.createObjectURL(await res.blob());
+    const a = Object.assign(document.createElement("a"), { href, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 30_000);
+    const out = { count: Number(res.headers.get("X-Fixture-Count")) || 0, subscribe: `webcal://${location.host}/api/calendar?team=${id}&download=0` };
+    calendarResults.set(id, out);
+    return { team: id, file: name, ...out };
+  },
+};
 
 // ---------- screen stream ----------
 export interface AskOptions {

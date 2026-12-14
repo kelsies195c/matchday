@@ -4,7 +4,7 @@
 import { REPLAYS } from "../../replays";
 import { mergeStatements } from "@openuidev/lang-core";
 import { CONTROL, extractProgram } from "../lib/program";
-import { fallbackProgram, guard, repairMessage } from "./guard";
+import { fallbackProgram, guard, offList, repairMessage } from "./guard";
 import { buildSystemPrompt } from "./prompt";
 
 export interface Message {
@@ -59,7 +59,7 @@ export async function* screenStream(opts: { question: string; current?: string; 
   g = check(reply);
   if (!g.fatal) return yield finalLine({ program: g.program, source: "repaired", problems: g.problems.map((p) => p.message) });
   console.warn(`[matchday] fallback after repair: ${repairMessage(g.problems).slice(0, 300)}`);
-  yield finalLine({ program: current || guard(fallbackProgram(question)).program, source: "fallback", problems: g.problems.map((p) => p.message) });
+  yield finalLine({ program: current || guard(fallbackProgram(question, { notCovered: offList(g.problems) })).program, source: "fallback", problems: g.problems.map((p) => p.message) });
 }
 
 // ---------- replays ----------

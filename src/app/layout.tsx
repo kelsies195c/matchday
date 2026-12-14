@@ -8,13 +8,17 @@ const body = Barlow({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "6
 export const metadata: Metadata = {
   title: "Matchday",
   description: "Ask about European football and get the screen for that question, with live scores, tables and fixtures.",
+  applicationName: "Matchday",
+  appleWebApp: { capable: true, title: "Matchday", statusBarStyle: "black-translucent" },
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
 };
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0c1511" },
-    { media: "(prefers-color-scheme: light)", color: "#f2f4f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#103724" },
+    { media: "(prefers-color-scheme: light)", color: "#0b5d3b" },
   ],
 };
 

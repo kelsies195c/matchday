@@ -1,7 +1,7 @@
 // Matchday's OpenUI component library: small, generic sports parts the model composes into a screen.
 // `npm run spec` turns this file into src/generated/spec.json, which the server uses for the prompt and the guard.
 
-import { createLibrary, defineComponent, reactive, useIsQueryLoading } from "@openuidev/react-lang";
+import { action, createLibrary, defineComponent, reactive, useIsQueryLoading } from "@openuidev/react-lang";
 import { z } from "zod/v4";
 import {
   FixtureListView,
@@ -22,7 +22,7 @@ import {
   TextView,
   VersusView,
 } from "../components/parts";
-import { FollowUpsView, PickerView, StepperView } from "../components/controls";
+import { CalendarButtonView, FollowButtonView, FollowUpsView, NotCoveredView, PickerView, StepperView } from "../components/controls";
 
 const data = z.any();
 const str = (v: unknown) => (v == null ? undefined : String(v));
@@ -169,9 +169,31 @@ const FollowUps = defineComponent({
   component: ({ props }) => <FollowUpsView items={props.items} />,
 });
 
+const FollowButton = defineComponent({
+  name: "FollowButton",
+  description:
+    "Follow a club: its live card goes on My Matchday and the fan gets an alert for kick-off, goals and full time. team = the team result (t) or a TeamRef; action = @Run(f) where f = Mutation(\"follow\", {team: <id>}).",
+  props: z.object({ team: data, action: action().optional() }),
+  component: ({ props }) => <FollowButtonView team={props.team} action={props.action} />,
+});
+
+const CalendarButton = defineComponent({
+  name: "CalendarButton",
+  description: "Download the club's fixtures still to come as a calendar file. team = the team result or a TeamRef; action = @Run(c) where c = Mutation(\"calendar\", {team: <id>}).",
+  props: z.object({ team: data, action: action().optional() }),
+  component: ({ props }) => <CalendarButtonView team={props.team} action={props.action} />,
+});
+
+const NotCovered = defineComponent({
+  name: "NotCovered",
+  description: "The answer when the fan asks about a club, league, cup or player's club the data doesn't have: says so and lists the covered competitions as taps. asked = what they named, e.g. \"Celtic\"; reason = optional short sentence.",
+  props: z.object({ asked: z.string(), reason: z.string().optional() }),
+  component: ({ props }) => <NotCoveredView asked={props.asked} reason={props.reason} />,
+});
+
 const Row = defineComponent({
   name: "Row",
-  description: "Small parts side by side (Metrics, Tags, Pickers). Wraps on phones.",
+  description: "Small parts side by side (Metrics, Tags, Pickers, FollowButton and CalendarButton). Wraps on phones.",
   props: z.object({ children: z.array(z.any()) }),
   component: ({ props, renderNode }) => <RowView>{renderNode(props.children)}</RowView>,
 });
@@ -200,11 +222,12 @@ const Screen = defineComponent({
 
 export const library = createLibrary({
   root: "Screen",
-  components: [Screen, Section, Row, TeamHeader, FormStrip, ScoreCard, ScoreCards, FixtureList, TableSlice, Versus, StatBar, H2HRecord, Metric, Tag, Table, Col, Text, Note, Picker, Stepper, FollowUps],
+  components: [Screen, Section, Row, TeamHeader, FormStrip, ScoreCard, ScoreCards, FixtureList, TableSlice, Versus, StatBar, H2HRecord, Metric, Tag, Table, Col, Text, Note, NotCovered, Picker, Stepper, FollowButton, CalendarButton, FollowUps],
   componentGroups: [
     { name: "Layout", components: ["Screen", "Section", "Row"] },
     { name: "Football", components: ["TeamHeader", "FormStrip", "ScoreCard", "ScoreCards", "FixtureList", "TableSlice", "Versus", "StatBar", "H2HRecord"] },
-    { name: "Generic", components: ["Metric", "Tag", "Table", "Col", "Text", "Note"] },
+    { name: "Generic", components: ["Metric", "Tag", "Table", "Col", "Text", "Note", "NotCovered"] },
     { name: "Filters and follow-ups", components: ["Picker", "Stepper", "FollowUps"] },
+    { name: "Actions (Mutations)", components: ["FollowButton", "CalendarButton"] },
   ],
 });

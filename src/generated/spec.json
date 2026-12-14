@@ -11,7 +11,7 @@
     },
     "Row": {
       "signature": "Row(children: any[])",
-      "description": "Small parts side by side (Metrics, Tags, Pickers). Wraps on phones."
+      "description": "Small parts side by side (Metrics, Tags, Pickers, FollowButton and CalendarButton). Wraps on phones."
     },
     "TeamHeader": {
       "signature": "TeamHeader(team: any)",
@@ -73,6 +73,10 @@
       "signature": "Note(title: string, body?: any)",
       "description": "A highlighted aside: what the data can't show, or a tip."
     },
+    "NotCovered": {
+      "signature": "NotCovered(asked: string, reason?: string)",
+      "description": "The answer when the fan asks about a club, league, cup or player's club the data doesn't have: says so and lists the covered competitions as taps. asked = what they named, e.g. \"Celtic\"; reason = optional short sentence."
+    },
     "Picker": {
       "signature": "Picker(label: string, items: any, value: $binding<any>)",
       "description": "A select bound to a $variable, so Queries that read it re-run with no model call. items = rows with value/label (teams or competitions tool), value = $variable."
@@ -80,6 +84,14 @@
     "Stepper": {
       "signature": "Stepper(label: string, value: $binding<any>, min?: number, max?: number, start?: any)",
       "description": "‹ Matchday 16 › buttons bound to a numeric $variable. start = the number shown while the $variable is null (e.g. r.matchday from the matches result)."
+    },
+    "FollowButton": {
+      "signature": "FollowButton(team: any, action?: ActionExpression)",
+      "description": "Follow a club: its live card goes on My Matchday and the fan gets an alert for kick-off, goals and full time. team = the team result (t) or a TeamRef; action = @Run(f) where f = Mutation(\"follow\", {team: <id>})."
+    },
+    "CalendarButton": {
+      "signature": "CalendarButton(team: any, action?: ActionExpression)",
+      "description": "Download the club's fixtures still to come as a calendar file. team = the team result or a TeamRef; action = @Run(c) where c = Mutation(\"calendar\", {team: <id>})."
     },
     "FollowUps": {
       "signature": "FollowUps(items: string[])",
@@ -117,7 +129,8 @@
         "Table",
         "Col",
         "Text",
-        "Note"
+        "Note",
+        "NotCovered"
       ]
     },
     {
@@ -126,6 +139,13 @@
         "Picker",
         "Stepper",
         "FollowUps"
+      ]
+    },
+    {
+      "name": "Actions (Mutations)",
+      "components": [
+        "FollowButton",
+        "CalendarButton"
       ]
     }
   ],
@@ -187,11 +207,20 @@
       "Note": {
         "$ref": "#/$defs/Note"
       },
+      "NotCovered": {
+        "$ref": "#/$defs/NotCovered"
+      },
       "Picker": {
         "$ref": "#/$defs/Picker"
       },
       "Stepper": {
         "$ref": "#/$defs/Stepper"
+      },
+      "FollowButton": {
+        "$ref": "#/$defs/FollowButton"
+      },
+      "CalendarButton": {
+        "$ref": "#/$defs/CalendarButton"
       },
       "FollowUps": {
         "$ref": "#/$defs/FollowUps"
@@ -216,8 +245,11 @@
       "Col",
       "Text",
       "Note",
+      "NotCovered",
       "Picker",
       "Stepper",
+      "FollowButton",
+      "CalendarButton",
       "FollowUps"
     ],
     "additionalProperties": false,
@@ -271,7 +303,7 @@
           "children"
         ],
         "additionalProperties": false,
-        "description": "Small parts side by side (Metrics, Tags, Pickers). Wraps on phones."
+        "description": "Small parts side by side (Metrics, Tags, Pickers, FollowButton and CalendarButton). Wraps on phones."
       },
       "TeamHeader": {
         "type": "object",
@@ -525,6 +557,22 @@
         "additionalProperties": false,
         "description": "A highlighted aside: what the data can't show, or a tip."
       },
+      "NotCovered": {
+        "type": "object",
+        "properties": {
+          "asked": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asked"
+        ],
+        "additionalProperties": false,
+        "description": "The answer when the fan asks about a club, league, cup or player's club the data doesn't have: says so and lists the covered competitions as taps. asked = what they named, e.g. \"Celtic\"; reason = optional short sentence."
+      },
       "Picker": {
         "type": "object",
         "properties": {
@@ -563,6 +611,90 @@
         ],
         "additionalProperties": false,
         "description": "‹ Matchday 16 › buttons bound to a numeric $variable. start = the number shown while the $variable is null (e.g. r.matchday from the matches result)."
+      },
+      "FollowButton": {
+        "type": "object",
+        "properties": {
+          "team": {},
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "team"
+        ],
+        "additionalProperties": false,
+        "description": "Follow a club: its live card goes on My Matchday and the fan gets an alert for kick-off, goals and full time. team = the team result (t) or a TeamRef; action = @Run(f) where f = Mutation(\"follow\", {team: <id>})."
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "CalendarButton": {
+        "type": "object",
+        "properties": {
+          "team": {},
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          }
+        },
+        "required": [
+          "team"
+        ],
+        "additionalProperties": false,
+        "description": "Download the club's fixtures still to come as a calendar file. team = the team result or a TeamRef; action = @Run(c) where c = Mutation(\"calendar\", {team: <id>})."
       },
       "FollowUps": {
         "type": "object",

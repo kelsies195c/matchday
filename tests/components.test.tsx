@@ -1,5 +1,5 @@
 // Every sports part, drawn from tool results over recorded football-data.org responses.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement } from "react";
 import { head2head, matches, scorers, standings, team } from "@/server/tools";
@@ -18,7 +18,7 @@ import {
   TeamHeaderView,
   VersusView,
 } from "@/components/parts";
-import { ctx } from "./fixtures";
+import { ctx, NOW } from "./fixtures";
 
 const html = (el: ReactElement) => renderToStaticMarkup(el);
 const count = (s: string, needle: string) => s.split(needle).length - 1;
@@ -69,7 +69,10 @@ describe("parts on recorded data", () => {
 
   it("FixtureList: grouped by day, times or scores per line", async () => {
     const up = await matches({ competition: "PL", when: "upcoming", days: 10 }, ctx());
+    // Day labels are relative to the reader's today: pin it to the night the fixtures were recorded.
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     const out = html(<FixtureListView matches={up.rows} />);
+    vi.useRealTimers();
     expect(count(out, "data-match=")).toBe(up.rows.length);
     expect(out).toContain("fixtures__day");
     expect(out).toContain("Tomorrow");

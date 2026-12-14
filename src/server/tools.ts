@@ -501,6 +501,23 @@ export async function competitions() {
   return { rows: COMPETITIONS.map((c) => ({ value: c.code, label: c.short })) };
 }
 
+/**
+ * A club's fixtures still to come, every competition it plays in, for the calendar file. `tbc` marks the
+ * ones football-data lists as SCHEDULED: the date is set, the kick-off time isn't yet.
+ */
+export async function fixturesAhead(args: Record<string, unknown>, ctx: ToolCtx) {
+  const r = reader(ctx);
+  const id = teamArg(args.team, true);
+  const lists = await Promise.all(teamComps(id).map((c) => season(r, c, ctx.now)));
+  const seen = new Set<number>();
+  const rows = lists
+    .flat()
+    .filter((m) => involves(m, id) && STATUS[m.status] === "upcoming" && !stalled(m, ctx.now) && !seen.has(m.id) && seen.add(m.id))
+    .sort(byDate)
+    .map((m) => ({ ...matchRow(m, id), tbc: m.status === "SCHEDULED" }));
+  return { team: { ...teamRef({ id }), venue: TEAMS.get(id)!.venue ?? null }, rows, ...r.meta() };
+}
+
 export const TOOLS = { matches, standings, team, head2head, scorers, teams, competitions } as const;
 export type ToolName = keyof typeof TOOLS;
 export const TOOL_NAMES = Object.keys(TOOLS) as ToolName[];

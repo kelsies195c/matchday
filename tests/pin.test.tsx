@@ -62,7 +62,8 @@ describe("pins", () => {
     expect(host.querySelector(".teamhead__name")?.textContent).toBe("Arsenal");
     expect(host.querySelectorAll(".pin [data-match]").length).toBeGreaterThan(20);
     expect(calls.screen).toBe(0);
-    expect(calls.tools.sort()).toEqual(["matches", "team"]);
+    // the pin's own two Queries, plus the home page's fixed "Today" block
+    expect(calls.tools.sort()).toEqual(["matches", "matches", "team"]);
     await act(async () => root.unmount());
   });
 });

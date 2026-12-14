@@ -25,7 +25,7 @@ const competition = s("string", "competition code: PL, PD, BL1, SA, FL1, CL, DED
 const teamId = s("number", "team id from the team list");
 const fresh = { updated: s("string", "when the data was fetched"), stale: s("boolean") };
 
-export const TOOL_SPECS: ToolSpec[] = [
+export const QUERY_SPECS: ToolSpec[] = [
   {
     name: "matches",
     description:
@@ -117,6 +117,25 @@ export const TOOL_SPECS: ToolSpec[] = [
   },
 ];
 
+/** Write tools: only in Mutation(), fired by a button's @Run. They run in the fan's browser. */
+export const MUTATION_SPECS: ToolSpec[] = [
+  {
+    name: "follow",
+    description: "Mutation only. Follow (or unfollow, on a second tap) one club: its live card goes on My Matchday and the fan gets alerts for kick-off, goals and full time while Matchday is open. Use with FollowButton.",
+    inputSchema: obj({ team: teamId }, ["team"]),
+    outputSchema: obj({ team: s("number"), following: s("boolean"), alerts: s("string", "granted | denied | default | unsupported") }),
+    annotations: { readOnlyHint: false },
+  },
+  {
+    name: "calendar",
+    description: "Mutation only. Downloads an .ics calendar file of one club's fixtures still to come, all competitions. Use with CalendarButton.",
+    inputSchema: obj({ team: teamId }, ["team"]),
+    outputSchema: obj({ team: s("number"), count: s("number", "fixtures in the file"), file: s("string") }),
+    annotations: { readOnlyHint: false },
+  },
+];
+export const MUTATION_NAMES = MUTATION_SPECS.map((t) => t.name);
+
 /** Seconds between refreshes for a Query of this tool (the guard writes it in when the model doesn't). */
 export function refreshFor(tool: string, when?: unknown): number | null {
   if (tool === "matches") return when === "today" || when === "live" || when === "weekend" ? 60 : 300;
@@ -124,3 +143,5 @@ export function refreshFor(tool: string, when?: unknown): number | null {
   if (tool === "standings" || tool === "scorers" || tool === "head2head") return 600;
   return null;
 }
+
+export const TOOL_SPECS: ToolSpec[] = [...QUERY_SPECS, ...MUTATION_SPECS];

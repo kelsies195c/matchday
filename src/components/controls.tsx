@@ -1,7 +1,11 @@
 // Interactive parts: filters bound to $state (no model call) and follow-up questions (a new screen).
 
-import { createContext, useContext } from "react";
-import { useStateField } from "@openuidev/react-lang";
+import { createContext, useContext, useEffect, useState } from "react";
+import { useStateField, useTriggerAction } from "@openuidev/react-lang";
+import { MUTATIONS } from "@/lib/client";
+import { COMPETITIONS } from "@/lib/competitions";
+import { calendarResults, rememberTeam, useFollows } from "@/lib/follow";
+import { asTeam } from "./parts";
 
 /** The host's "ask a new question" callback. */
 export const AskContext = createContext<(q: string) => void>(() => {});
@@ -91,5 +95,119 @@ export function FollowUpsView({ items }: { items: unknown }) {
         </button>
       ))}
     </nav>
+  );
+}
+
+// ---------- actions: the screen's Mutations ----------
+type Plan = Parameters<ReturnType<typeof useTriggerAction>>[2];
+const teamOf = (v: unknown): { id: number; name: string; crest?: string } | null => {
+  if (typeof v === "number") return { id: v, name: "" };
+  const t = asTeam(v);
+  return t && t.id ? t : null;
+};
+
+/** Runs the action the screen gave the button; with none (an older pin), runs the tool directly. */
+function useRun(action: unknown, direct: () => Promise<unknown>) {
+  const trigger = useTriggerAction();
+  return async (label: string) => {
+    if (action && typeof action === "object") await trigger(label, undefined, action as Plan);
+    else await direct().catch(() => {});
+  };
+}
+
+const BELL = "M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0";
+const CAL = "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z";
+function Glyph({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+
+export function FollowButtonView({ team, action }: { team: unknown; action?: unknown }) {
+  const t = teamOf(team);
+  const follows = useFollows();
+  const [busy, setBusy] = useState(false);
+  const on = !!t && follows.some((f) => f.id === t.id);
+  const run = useRun(action, () => MUTATIONS.follow({ team: t?.id }));
+  const [perm, setPerm] = useState<string>("default");
+  useEffect(() => setPerm(typeof Notification === "undefined" ? "unsupported" : Notification.permission), [on]);
+  if (!t) return <span className="act act--loading" aria-hidden />;
+  rememberTeam(t);
+  const click = async () => {
+    // Asked inside the tap itself: browsers only show the permission prompt for a user gesture.
+    if (!on && typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission().then(setPerm);
+    setBusy(true);
+    await run(on ? `Unfollow ${t.name}` : `Follow ${t.name}`);
+    setBusy(false);
+  };
+  const name = t.name || "this club";
+  return (
+    <div className="act-wrap">
+      <button type="button" className={`act${on ? " is-on" : ""}`} onClick={click} disabled={busy} aria-pressed={on}>
+        <Glyph d={BELL} />
+        {on ? `Following ${name}` : `Follow ${name}`}
+      </button>
+      {on ? (
+        <p className="act__note">
+          {perm === "granted" ? "Alerts for kick-off, goals and full time" : perm === "denied" ? "Notifications are blocked, so alerts show inside Matchday" : "Alerts show inside Matchday"} while a Matchday tab is open. Its card is on My Matchday.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function CalendarButtonView({ team, action }: { team: unknown; action?: unknown }) {
+  const t = teamOf(team);
+  const [state, setState] = useState<{ busy?: boolean; done?: { count: number; subscribe: string }; failed?: boolean }>({});
+  const run = useRun(action, () => MUTATIONS.calendar({ team: t?.id }));
+  if (!t) return <span className="act act--loading" aria-hidden />;
+  const click = async () => {
+    setState({ busy: true });
+    await run(`Add ${t.name || "the club"}'s fixtures to my calendar`);
+    const done = calendarResults.get(t.id);
+    setState(done ? { done } : { failed: true });
+  };
+  return (
+    <div className="act-wrap">
+      <button type="button" className={`act${state.done ? " is-on" : ""}`} onClick={click} disabled={state.busy}>
+        <Glyph d={CAL} />
+        {state.busy ? "Getting fixtures…" : state.done ? `${state.done.count} fixtures downloaded` : "Add fixtures to my calendar"}
+      </button>
+      {state.done ? (
+        <p className="act__note">
+          Open the .ics file to add them. Kick-off times move, so you can{" "}
+          <a href={state.done.subscribe}>subscribe instead</a> and your calendar keeps them current.
+        </p>
+      ) : state.failed ? (
+        <p className="act__note act__note--warn">Fixtures didn&rsquo;t load. Try again in a minute.</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The answer for a club, league or cup the free data doesn't have: what it is, and what Matchday does cover. */
+export function NotCoveredView({ asked, reason }: { asked?: string; reason?: string }) {
+  const ask = useContext(AskContext);
+  const what = (asked ?? "").trim() || "That";
+  return (
+    <div className="notcov">
+      <p className="notcov__kicker">Not covered</p>
+      <p className="notcov__title">{what} isn&rsquo;t in Matchday&rsquo;s data.</p>
+      <p className="notcov__why">
+        {reason?.trim() ? `${reason.trim()} ` : ""}Matchday reads the free tier of football-data.org, which has these {COMPETITIONS.length} competitions, live. Tap one:
+      </p>
+      <ul className="notcov__list">
+        {COMPETITIONS.map((c) => (
+          <li key={c.code}>
+            <button type="button" onClick={() => ask(c.league ? `Show me the ${c.name} table` : `${c.name} matches this week`)}>
+              <span className="notcov__code num">{c.code}</span>
+              {c.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
